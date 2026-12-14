@@ -40,7 +40,9 @@ If you already have an HTML Game, call games_port with the source and a new outp
 3. Run games_lint on the directory until it passes, and fix its warnings unless the flagged code never runs.
 4. Record a portrait Intro Reel (MP4, 5-60s, at most 720x1280 and 20MB) and run games_publish with the directory and the video. It prints the shareUrl.
 
-Sign-in: run \`sakuplay login\` in a terminal once; these tools use that session.
+Sign-in: run \`sakuplay login\` in a terminal once, or set SAKUPLAY_API_KEY_FILE to a file holding an API key; these tools use it.
+
+Full docs for agents: https://sakuplay.app/llms.txt
 
 The CLI reference:
 ${usage}`;

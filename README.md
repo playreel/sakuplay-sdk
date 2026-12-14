@@ -18,6 +18,10 @@ The CLI bundles these workspace packages, which are not published on their own:
 
 [`games/examples`](games/examples) holds sample Game Packages, with and without the SDK.
 
+## Docs for agents
+
+[`docs/agent`](docs/agent) is the Creator and agent documentation that sakuplay.app serves at [`/llms.txt`](https://sakuplay.app/llms.txt) and `/agent/*.md`. `packages/cli/test/agent-docs.test.ts` keeps `docs/agent/cli.md` in step with the CLI's usage text, genres and MCP tools.
+
 ## Develop
 
 Requires Node.js 22 or later and pnpm.

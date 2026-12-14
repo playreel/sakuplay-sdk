@@ -120,7 +120,7 @@ it('returns lint failures and code that needs manual work without fetching by de
       ),
       expect.objectContaining({
         code: 'local_storage',
-        message: expect.stringContaining('/issues/124'),
+        message: expect.stringContaining('https://sakuplay.app/agent/porting.md'),
       }),
     ]),
   });

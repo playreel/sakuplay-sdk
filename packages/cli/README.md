@@ -36,7 +36,7 @@ the Player can interact if your startup continues after load.
 `vendor/sources.json` records the URL, SHA-256 and any detected license header for each file.
 Review fonts, module imports and other assets referenced by downloaded code. The port report
 also flags inline handlers and style attributes, CSP-sensitive JavaScript, and localStorage use.
-Follow the [porting checklist](https://github.com/playreel/sakuplay/blob/main/docs/creators/porting-html-games.md) to finish the Game.
+Follow the [porting checklist](https://sakuplay.app/agent/porting.md) to finish the Game.
 
 The command runs `games lint` on the output and exits with its status. A lint failure leaves the
 output in place so you can fix it. With `--json`, stdout contains the changes, downloads, review

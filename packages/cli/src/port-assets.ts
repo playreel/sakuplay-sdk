@@ -3,9 +3,7 @@ import { checkPackageSize, type PackageFile, limits } from '@sakuplay/game-lint'
 import { posix } from 'node:path';
 import { CliRefusal } from './refusal.js';
 
-export const portChecklist =
-  'https://github.com/playreel/sakuplay/blob/main/docs/creators/porting-html-games.md';
-export const localStorageIssue = 'https://github.com/playreel/sakuplay/issues/124';
+export const portChecklist = 'https://sakuplay.app/agent/porting.md';
 
 export interface PortItem {
   code: string;

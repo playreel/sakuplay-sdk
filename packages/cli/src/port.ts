@@ -3,7 +3,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { checkPackageSize, indexPath, manifestPath, parseManifest } from '@sakuplay/game-lint';
 import { lintGame } from './games.js';
 import type { Io } from './io.js';
-import { localStorageIssue, portAssets, portChecklist, type PortAssets } from './port-assets.js';
+import { portAssets, portChecklist, type PortAssets } from './port-assets.js';
 import { rewriteHtml } from './port-html.js';
 import { findEntry, readPortSource, validateFiles } from './port-source.js';
 import { CliRefusal, toCliRefusal } from './refusal.js';
@@ -90,7 +90,7 @@ function reviewRemaining(assets: PortAssets) {
         assets.todos.push({
           code: 'local_storage',
           path,
-          message: `Move persistent progress to SDK Save or use the adapter described in ${localStorageIssue}.`,
+          message: `Move persistent progress to SDK Save or install a localStorage stand-in backed by the Save, as ${portChecklist} describes.`,
         });
       }
       if (
