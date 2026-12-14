@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.turbo/
+.wrangler/
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+.humanlayer/
+target/
+.claude/worktrees/
+test-results/
+playwright-report/
+.dev.vars

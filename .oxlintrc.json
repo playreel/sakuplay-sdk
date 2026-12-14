@@ -1,0 +1,79 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react",
+    "react-perf",
+    "jsx-a11y",
+    "promise",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "max-lines": [
+      "error",
+      {
+        "max": 1000,
+        "skipBlankLines": false,
+        "skipComments": false
+      }
+    ],
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-array-index-key": "error",
+    "react-perf/jsx-no-new-object-as-prop": "error",
+    "react-perf/jsx-no-new-array-as-prop": "error",
+    "react-perf/jsx-no-new-function-as-prop": "off",
+    "react-perf/jsx-no-jsx-as-prop": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"],
+            "message": "Effect hooks are banned: derive during render, handle in events, use TanStack Query, zustand subscriptions or useSyncExternalStore."
+          },
+          {
+            "name": "expo-router",
+            "importNames": ["useFocusEffect"],
+            "message": "useFocusEffect is an effect: use screen listeners or event handlers."
+          },
+          {
+            "name": "zustand",
+            "importNames": ["useStore"],
+            "message": "Use a store hook with a selector (useXStore(selectX)); never subscribe to the whole store."
+          }
+        ]
+      }
+    ],
+    "import/no-cycle": "error",
+    "promise/no-multiple-resolved": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/game-sdk/src/transport.ts"],
+      "rules": {
+        "unicorn/require-post-message-target-origin": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    ".agents",
+    ".claude",
+    ".humanlayer",
+    "**/generated/**"
+  ]
+}

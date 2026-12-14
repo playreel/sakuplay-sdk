@@ -1,0 +1,50 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1d1b3a;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+#stage {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#hud {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--sakuplay-safe-right, 104px) 0 20px;
+  font-size: 28px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+#best {
+  font-size: 18px;
+  opacity: 0.7;
+}
+
+#banner {
+  position: fixed;
+  bottom: max(48px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 20px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+#banner.hidden {
+  display: none;
+}

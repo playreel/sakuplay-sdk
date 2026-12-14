@@ -1,0 +1,54 @@
+{
+  "name": "@sakuplay/game-sdk",
+  "version": "0.2.0",
+  "description": "Optional SDK a Game uses to talk to its SakuPlay Host: ready, layout, gameOver, score.submit, leaderboard.top, data.load and data.save",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/playreel/sakuplay-sdk.git",
+    "directory": "packages/game-sdk"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/sakuplay-sdk.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./global": "./dist/sakuplay-sdk.js",
+    "./package.json": "./package.json",
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "import": "./dist/preview.js"
+    },
+    "./version": {
+      "types": "./dist/version.d.ts",
+      "import": "./dist/version.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "generate": "tsdown && node scripts/copy-to-sample.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@sakuplay/game-protocol": "workspace:*",
+    "@types/node": "^22.20.2",
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

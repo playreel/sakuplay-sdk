@@ -1,0 +1,25 @@
+{
+  "name": "@sakuplay/game-data",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Game Data rules: check a Save and a score against the Manifest's data declaration; shared by the API's Durable Objects and the Hosts' on-device Save",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./size": "./src/size.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.6",
+    "@sakuplay/game-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+}

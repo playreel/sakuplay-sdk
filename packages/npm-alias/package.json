@@ -1,0 +1,34 @@
+{
+  "name": "sakuplay",
+  "version": "0.1.0",
+  "description": "Run the SakuPlay CLI with npx sakuplay",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/playreel/sakuplay-sdk.git",
+    "directory": "packages/npm-alias"
+  },
+  "bin": {
+    "sakuplay": "./dist/bin.mjs"
+  },
+  "files": [
+    "dist/bin.mjs"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "@sakuplay/cli": "0.1.0"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

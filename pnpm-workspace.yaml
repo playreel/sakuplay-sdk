@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+
+overrides:
+  '@sakuplay/cli': workspace:*
+
+allowBuilds:
+  esbuild: true

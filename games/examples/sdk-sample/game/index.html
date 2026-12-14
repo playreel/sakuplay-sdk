@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Dot Dash</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="stage" aria-label="Dot Dash">
+      <div id="hud">
+        <span id="score">0</span>
+        <span id="clock">15.0</span>
+      </div>
+      <button id="dot" type="button" aria-label="Dot" class="hidden"></button>
+      <section id="intro" class="panel">
+        <h1>Dot Dash</h1>
+        <p>Tap the dot before it moves. Miss once and the Round is over.</p>
+        <p id="best">Best 0</p>
+        <button id="start" type="button">Tap to start</button>
+      </section>
+      <section id="results" class="panel hidden" aria-live="polite">
+        <h2>Round over</h2>
+        <p id="final">Score 0</p>
+        <p id="record">Best 0</p>
+        <p id="rank"></p>
+        <h3>Top 5</h3>
+        <ol id="leaders"></ol>
+        <p id="status"></p>
+        <button id="signin" type="button" class="secondary hidden">
+          Sign in to keep your rank
+        </button>
+        <button id="again" type="button">Play again</button>
+      </section>
+    </main>
+    <script src="generated/sakuplay-sdk.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

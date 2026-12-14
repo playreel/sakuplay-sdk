@@ -1,0 +1,99 @@
+name: npm release
+
+on:
+  push:
+    tags: ['sdk-v*', 'cli-v*']
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to release (cli also releases the alias)
+        type: choice
+        required: true
+        options: [sdk, cli, alias]
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'playreel/sakuplay-sdk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require public source for provenance
+        if: github.event.repository.private
+        run: |
+          echo "::error::npm provenance requires public source. See docs/releasing.md."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: Select and validate release
+        id: release
+        env:
+          REQUESTED_PACKAGE: ${{ inputs.package }}
+        run: |
+          target="$REQUESTED_PACKAGE"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_EVENT_NAME" == push ]]; then
+            case "$GITHUB_REF_NAME" in
+              sdk-v*) target=sdk ;;
+              cli-v*) target=cli ;;
+              *) exit 1 ;;
+            esac
+          fi
+          sdk_version=$(node -p "require('./packages/game-sdk/package.json').version")
+          cli_version=$(node -p "require('./packages/cli/package.json').version")
+          case "$target" in
+            sdk) version="$sdk_version" ;;
+            cli|alias)
+              version="$cli_version"
+              node -e "const p = require('./packages/npm-alias/package.json'); if (p.version !== process.argv[1] || p.dependencies['@sakuplay/cli'] !== p.version) throw new Error('CLI and alias versions must match');" "$cli_version"
+              ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "$target-v$version" ]]; then
+            echo "::error::The tag must match the package version ($target-v$version)."
+            exit 1
+          fi
+          printf 'target=%s\nversion=%s\n' "$target" "$version" >> "$GITHUB_OUTPUT"
+      - name: Build SDK
+        if: steps.release.outputs.target != 'alias'
+        run: pnpm --filter @sakuplay/game-sdk build
+      - name: Build CLI
+        if: steps.release.outputs.target == 'cli'
+        run: pnpm --filter @sakuplay/cli build
+      - name: Build alias
+        if: steps.release.outputs.target != 'sdk'
+        run: pnpm --filter sakuplay build
+      - name: Publish SDK
+        if: steps.release.outputs.target == 'sdk'
+        working-directory: packages/game-sdk
+        run: npm publish --provenance
+      - name: Publish CLI
+        if: steps.release.outputs.target == 'cli'
+        working-directory: packages/cli
+        run: npm publish --provenance
+      - name: Publish alias
+        if: steps.release.outputs.target != 'sdk'
+        working-directory: packages/npm-alias
+        env:
+          RELEASE_TARGET: ${{ steps.release.outputs.target }}
+          CLI_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if [[ "$RELEASE_TARGET" == alias ]]; then
+            test "$(npm view "@sakuplay/cli@$CLI_VERSION" version)" = "$CLI_VERSION"
+          fi
+          npm publish --provenance

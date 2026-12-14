@@ -1,0 +1,22 @@
+{
+  "title": "Dot Dash",
+  "genre": "arcade",
+  "tags": ["one-tap", "reflex"],
+  "orientation": "portrait",
+  "sdk": 1,
+  "data": {
+    "save": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "best": { "type": "integer", "minimum": 0 },
+          "rounds": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["best", "rounds"],
+        "additionalProperties": false
+      },
+      "maxBytes": 256
+    },
+    "leaderboards": [{ "key": "score", "order": "desc", "showcase": true, "min": 0 }]
+  }
+}

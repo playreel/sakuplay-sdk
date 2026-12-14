@@ -1,0 +1,48 @@
+{
+  "name": "@sakuplay/cli",
+  "version": "0.1.0",
+  "description": "sakuplay: the SakuPlay CLI for Creators and their agents",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/playreel/sakuplay-sdk.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "sakuplay": "./dist/main.mjs"
+  },
+  "files": [
+    "dist/main.mjs",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "type": "module",
+  "exports": {
+    "./bin": "./dist/main.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "pnpm --filter @sakuplay/game-sdk build && vitest run"
+  },
+  "devDependencies": {
+    "@sakuplay/api-client": "workspace:*",
+    "@sakuplay/game-bridge": "workspace:*",
+    "@sakuplay/game-lint": "workspace:*",
+    "@sakuplay/game-protocol": "workspace:*",
+    "@sakuplay/game-sdk": "workspace:*",
+    "@types/node": "^22.20.2",
+    "@types/yauzl": "^3.4.0",
+    "htmlparser2": "10.1.0",
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1",
+    "yauzl": "^3.4.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
