@@ -1,0 +1,26 @@
+{
+  "name": "@sakuplay/game-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Host side of @sakuplay/game-sdk: answers a Game's SDK requests with the Player's API access, or on-device Save for anonymous Players",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./api-client": "./src/api-client.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sakuplay/api-client": "workspace:*",
+    "@sakuplay/game-data": "workspace:*",
+    "@sakuplay/game-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+}

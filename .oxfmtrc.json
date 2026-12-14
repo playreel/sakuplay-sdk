@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "all",
+  "tabWidth": 2,
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "pnpm-lock.yaml",
+    ".agents",
+    ".claude",
+    ".humanlayer",
+    "skills-lock.json",
+    "**/generated/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "packages/api-client/openapi.json"
+  ]
+}

@@ -1,0 +1,118 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #102a43;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+}
+
+#hud {
+  position: fixed;
+  top: var(--sakuplay-safe-top, calc(env(safe-area-inset-top) + 48px));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: flex-start;
+  gap: 24px;
+  padding: 0 20px;
+  font-size: 28px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+#dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 72px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.7);
+}
+
+.panel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: rgba(16, 42, 67, 0.94);
+  text-align: center;
+}
+
+.panel h1 {
+  font-size: 44px;
+  margin: 0;
+}
+
+.panel p {
+  margin: 0;
+  font-size: 18px;
+}
+
+.panel button {
+  margin-top: 16px;
+  padding: 14px 32px;
+  border: none;
+  border-radius: 28px;
+  background: #06d6a0;
+  color: #102a43;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.panel button.secondary {
+  padding: 10px 24px;
+  border: 2px solid #ffd166;
+  background: transparent;
+  color: #ffd166;
+  font-size: 16px;
+}
+
+#final {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+#leaders {
+  margin: 0;
+  padding-left: 28px;
+  min-width: 200px;
+  text-align: left;
+  font-size: 18px;
+}
+
+#leaders .empty,
+#leaders .gap {
+  list-style: none;
+}
+
+#leaders .you {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+#status {
+  opacity: 0.75;
+  font-size: 15px;
+}
+
+.hidden {
+  display: none !important;
+}

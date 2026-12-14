@@ -1,0 +1,28 @@
+{
+  "name": "@sakuplay/game-lint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Static Review of a Game Package and Intro Reel, shared by the sakuplay CLI (fast feedback) and the API (authority)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./paths": "./src/paths.ts",
+    "./testing": "./test/mp4-builder.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sakuplay/game-data": "workspace:*",
+    "@sakuplay/game-sdk": "workspace:*",
+    "fflate": "^0.8.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+}

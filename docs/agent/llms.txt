@@ -1,0 +1,25 @@
+# SakuPlay
+
+> SakuPlay is a vertical feed of short Reels. Each Reel opens a playable portrait HTML5 Game. Creators build Games with their own coding agent, check them with the `sakuplay` CLI and publish them with an API key. A published Game gets a share link that plays at once.
+
+These pages are written for coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI). Every page is plain Markdown. Read the quickstart first; it links the rest when you need it.
+
+## Start here
+
+- [Quickstart](https://sakuplay.app/agent/quickstart.md): install the CLI, set the API key, make or port a Game, check it and publish it. Ends with the share link.
+- [Copyable setup prompt](https://sakuplay.app/agent/prompt.md): the prompt a Creator pastes into their agent, and the rules it sets.
+
+## Build a Game
+
+- [Game Package](https://sakuplay.app/agent/game-package.md): the folder layout, `sakuplay.json`, size limits and what the Game sandbox blocks.
+- [Game SDK](https://sakuplay.app/agent/sdk.md): `ready()`, loading progress, Saves, Rounds, leaderboards, stats, sign-in and the menu capsule.
+- [Porting an HTML Game](https://sakuplay.app/agent/porting.md): bring an existing HTML5 Game into SakuPlay.
+
+## Tools
+
+- [CLI reference](https://sakuplay.app/agent/cli.md): every `sakuplay` command, its options and its JSON output contract.
+- [MCP server](https://sakuplay.app/agent/mcp.md): run `sakuplay mcp` in Claude Code, Codex or Cursor, and the tools it offers.
+
+## Optional
+
+- [Everything on one page](https://sakuplay.app/llms-full.txt): all of the pages above, joined.
