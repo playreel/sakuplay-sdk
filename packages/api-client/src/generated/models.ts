@@ -299,6 +299,17 @@ export interface Game {
   videoUpload?: VideoUpload;
 }
 
+export interface GameBookmark {
+  /**
+   * Whether the caller has the Game saved now.
+   */
+  bookmarked: boolean;
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
 /**
  * The Manifest's data shape a Host needs: the Save size limit and schema, so a
  * Host checks every Save before it holds or stores it (the API checks again),

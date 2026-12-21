@@ -1926,6 +1926,25 @@
           "reelId",
           "qualified"
         ]
+      },
+      "GameBookmark": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "bookmarked": {
+            "type": "boolean",
+            "description": "Whether the caller has the Game saved now."
+          }
+        },
+        "required": [
+          "gameId",
+          "bookmarked"
+        ]
       }
     },
     "parameters": {}
@@ -8046,6 +8065,319 @@
           },
           "429": {
             "description": "rate_limited: too many Plays from this address; retry in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{gameId}/bookmark": {
+      "put": {
+        "operationId": "bookmarkGame",
+        "tags": [
+          "games"
+        ],
+        "summary": "Save a Game to come back to",
+        "description": "Signed-in Players only; idempotent. listMyBookmarks shows the change at once.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Game is saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameBookmark"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no listed Game with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unbookmarkGame",
+        "tags": [
+          "games"
+        ],
+        "summary": "Take a Game off the saved list",
+        "description": "Signed-in Players only; idempotent. listMyBookmarks shows the change at once.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Game is no longer saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameBookmark"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no listed Game with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/bookmarks": {
+      "get": {
+        "operationId": "listMyBookmarks",
+        "tags": [
+          "games"
+        ],
+        "summary": "The Games the signed-in Player saved, newest first",
+        "description": "Each saved Game that is still listed, as its Intro Reel. Pass `gameIds` to ask which of those Games are saved, for example to draw a save button.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated gameIds, at most 30: only these Games."
+            },
+            "required": false,
+            "description": "Comma-separated gameIds, at most 30: only these Games.",
+            "name": "gameIds",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,4}$",
+              "description": "nextCursor of the last page."
+            },
+            "required": false,
+            "description": "nextCursor of the last page.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24,
+              "description": "Games per page, at most 48."
+            },
+            "required": false,
+            "description": "Games per page, at most 48.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of saved Games.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: a gameId, the cursor or the limit is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
             "content": {
               "application/json": {
                 "schema": {

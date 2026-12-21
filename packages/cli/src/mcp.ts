@@ -171,6 +171,27 @@ export const mcpTools: readonly Tool[] = [
     ],
   },
   {
+    name: 'games_bookmark',
+    description: 'Save a listed Game for the signed-in Player to come back to.',
+    fields: { gameId },
+    argv: (args) => ['games', 'bookmark', '--', s(args.gameId)],
+  },
+  {
+    name: 'games_unbookmark',
+    description: "Take a Game off the signed-in Player's saved list.",
+    fields: { gameId },
+    argv: (args) => ['games', 'unbookmark', '--', s(args.gameId)],
+  },
+  {
+    name: 'games_bookmarks',
+    description: "The signed-in Player's saved Games, newest first.",
+    fields: {
+      limit: maybe(whole('Games per page, at most 48.')),
+      cursor: maybe(text('nextCursor of the last page.')),
+    },
+    argv: (args) => [...flags(args, ['limit', 'cursor']), 'games', 'bookmarks'],
+  },
+  {
     name: 'games_poster',
     description: "Replace a published Game's poster with a JPEG.",
     fields: { gameId, file: text('Path to the JPEG.') },

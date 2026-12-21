@@ -35,6 +35,7 @@ import { publishPlayReel } from './play-reels.js';
 import { portGame } from './port.js';
 import { previewGame } from './preview.js';
 import { likedReels, likeReel, recordPlay } from './reels.js';
+import { bookmarkGame, listBookmarks } from './bookmarks.js';
 import { blockPlayer, dismissReport, listBlocks, listReports, reportReel } from './safety.js';
 import type { Io } from './io.js';
 import { CliRefusal, toCliRefusal } from './refusal.js';
@@ -148,6 +149,13 @@ Commands:
   games search [words] [--genre <genre>] [--sort popular|new] [--limit <n>] [--cursor <cursor>]
                          Print listed Games whose title, description or Creator name holds the
                          words, most played first (or newest with --sort new) (no sign-in needed)
+  games bookmark <gameId>
+                         Save a listed Game as the signed-in Player; prints bookmarked
+  games unbookmark <gameId>
+                         Take the Game off the saved list
+  games bookmarks [gameId...] [--limit <n>] [--cursor <cursor>]
+                         Print the signed-in Player's saved Games, newest first; with gameIds
+                         (at most 30), only which of those are saved
   feed [--limit <n>] [--cursor <cursor>] [--genre <genre>] [--game-id <id>] [--creator-id <id>]
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre
@@ -254,6 +262,16 @@ function gamesCommand(io: Io, options: GlobalOptions, { values, positionals }: P
       limit: values.limit,
       cursor: values.cursor,
     });
+  }
+  if (action === 'bookmarks') {
+    return listBookmarks(io, options, {
+      targets: positionals.slice(2),
+      limit: values.limit,
+      cursor: values.cursor,
+    });
+  }
+  if ((action === 'bookmark' || action === 'unbookmark') && target && extra.length === 0) {
+    return bookmarkGame(io, options, target, action === 'bookmark');
   }
   if (action === 'scores') {
     return scoresCommand(io, options, positionals.slice(2), {
