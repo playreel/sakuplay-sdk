@@ -19,6 +19,7 @@ import {
   downloadReelFile,
   launchGame,
   listFeed,
+  searchCatalog,
   shareGame,
   showCreator,
 } from './feed.js';
@@ -144,6 +145,9 @@ Commands:
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
   games share <gameId>   Print what the share page /g/<gameId> shows: title, Creator, Intro Reel
                          and dataUse (none, sdk or player) (no sign-in needed)
+  games search [words] [--genre <genre>] [--sort popular|new] [--limit <n>] [--cursor <cursor>]
+                         Print listed Games whose title, description or Creator name holds the
+                         words, most played first (or newest with --sort new) (no sign-in needed)
   feed [--limit <n>] [--cursor <cursor>] [--genre <genre>] [--game-id <id>] [--creator-id <id>]
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre
@@ -208,6 +212,7 @@ function parse(argv: readonly string[]) {
         cursor: { type: 'string' },
         limit: { type: 'string' },
         genre: { type: 'string' },
+        sort: { type: 'string' },
         'creator-id': { type: 'string' },
         by: { type: 'string' },
         browser: { type: 'boolean', default: false },
@@ -241,6 +246,15 @@ type Parsed = ReturnType<typeof parse>;
 
 function gamesCommand(io: Io, options: GlobalOptions, { values, positionals }: Parsed) {
   const [, action, target, ...extra] = positionals;
+  if (action === 'search') {
+    return searchCatalog(io, options, {
+      query: positionals.slice(2).join(' '),
+      genre: values.genre,
+      sort: values.sort,
+      limit: values.limit,
+      cursor: values.cursor,
+    });
+  }
   if (action === 'scores') {
     return scoresCommand(io, options, positionals.slice(2), {
       leaderboard: values.leaderboard,

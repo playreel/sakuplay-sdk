@@ -194,6 +194,25 @@
           "message"
         ]
       },
+      "CatalogPage": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedReel"
+            },
+            "description": "Each listed Game as its Intro Reel, with the Game's play count."
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Pass as `cursor` for the next page; absent on the last page."
+          }
+        },
+        "required": [
+          "games"
+        ]
+      },
       "Genres": {
         "type": "object",
         "properties": {
@@ -1995,6 +2014,124 @@
           },
           "400": {
             "description": "invalid_request or invalid_cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "operationId": "searchGames",
+        "tags": [
+          "feed"
+        ],
+        "summary": "Every listed Game, searchable",
+        "description": "Public. Lists each listed Game once, by its Intro Reel. `q` matches the title, the Manifest description and the Creator name, without case. `sort=popular` (default) puts the most Qualified Plays first; `sort=new` the newest. Read through the cache, so up to about a minute old.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "Words to look for in the title, description or Creator name.",
+              "example": "tower"
+            },
+            "required": false,
+            "description": "Words to look for in the title, description or Creator name.",
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Only Games of this Genre (one of listGenres).",
+              "example": "puzzle"
+            },
+            "required": false,
+            "description": "Only Games of this Genre (one of listGenres).",
+            "name": "genre",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "popular",
+                "new"
+              ],
+              "default": "popular"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,4}$",
+              "description": "nextCursor of the last page."
+            },
+            "required": false,
+            "description": "nextCursor of the last page.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24,
+              "description": "Games per page, at most 48."
+            },
+            "required": false,
+            "description": "Games per page, at most 48.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of listed Games.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request.",
             "content": {
               "application/json": {
                 "schema": {
