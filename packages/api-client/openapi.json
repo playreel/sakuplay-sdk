@@ -78,6 +78,14 @@
           "playCount": {
             "type": "integer",
             "description": "Qualified Plays of the Game from all its Reels; read through the cache, so up to a minute old."
+          },
+          "description": {
+            "type": "string",
+            "description": "The Manifest's description; absent when it has none."
+          },
+          "howToPlay": {
+            "type": "string",
+            "description": "The Manifest's howToPlay: controls and goal; absent when it has none."
           }
         },
         "required": [
@@ -250,6 +258,14 @@
           "genre": {
             "type": "string",
             "description": "Lowercased Manifest genre."
+          },
+          "description": {
+            "type": "string",
+            "description": "The Manifest's description; absent when it has none."
+          },
+          "howToPlay": {
+            "type": "string",
+            "description": "The Manifest's howToPlay: controls and goal; absent when it has none."
           },
           "dataUse": {
             "$ref": "#/components/schemas/DataUse"

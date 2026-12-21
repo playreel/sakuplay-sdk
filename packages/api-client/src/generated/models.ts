@@ -198,6 +198,10 @@ export interface FeedReel {
    */
   dataUse: DataUse;
   /**
+   * The Manifest's description; absent when it has none.
+   */
+  description?: string;
+  /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
    */
   gameId: string;
@@ -205,6 +209,10 @@ export interface FeedReel {
    * The Game's Manifest genre, lowercased; absent when it has none.
    */
   genre?: string;
+  /**
+   * The Manifest's howToPlay: controls and goal; absent when it has none.
+   */
+  howToPlay?: string;
   /**
    * Likes on this Reel; read through the cache, so up to a minute old.
    */
@@ -382,6 +390,10 @@ export interface GameShare {
    */
   dataUse: DataUse;
   /**
+   * The Manifest's description; absent when it has none.
+   */
+  description?: string;
+  /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
    */
   gameId: string;
@@ -389,6 +401,10 @@ export interface GameShare {
    * Lowercased Manifest genre.
    */
   genre?: string;
+  /**
+   * The Manifest's howToPlay: controls and goal; absent when it has none.
+   */
+  howToPlay?: string;
   /**
    * The Manifest's showcase leaderboard, shown on the Game page by day, week,
    * month and all time; null when the Game has none.
