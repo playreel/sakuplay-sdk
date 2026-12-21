@@ -82,6 +82,17 @@ export interface Block {
   playerId: string;
 }
 
+export interface CatalogPage {
+  /**
+   * Each listed Game as its Intro Reel, with the Game's play count.
+   */
+  games: FeedReel[];
+  /**
+   * Pass as `cursor` for the next page; absent on the last page.
+   */
+  nextCursor?: string;
+}
+
 export interface CreatedApiKey {
   /**
    * ISO 8601 timestamp.
