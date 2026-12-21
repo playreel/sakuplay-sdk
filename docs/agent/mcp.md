@@ -2,7 +2,7 @@
 
 `sakuplay mcp` runs the SakuPlay MCP server on stdio. Each tool runs one CLI command in the same process, so tools and commands accept the same inputs, give the same refusals and use the same credentials. Install the CLI first (see the [quickstart](https://sakuplay.app/agent/quickstart.md)).
 
-The server reads the same environment as the CLI. Give it `SAKUPLAY_API_URL` and, during the internal test, `SAKUPLAY_API_KEY_FILE`: the path of the file that holds the Creator's key. Never put the key itself in an MCP configuration. A Creator who ran `sakuplay login` in a terminal can leave out the key file; the server then uses that session.
+The server reads the same environment as the CLI. Give it `SAKUPLAY_API_URL` and `SAKUPLAY_API_KEY_FILE`: the path of the file that holds the Creator's key. Never put the key itself in an MCP configuration. A Creator who ran `sakuplay login` in a terminal can leave out the key file; the server then uses that session.
 
 ## Add it to your agent
 

@@ -17,7 +17,7 @@ Install exactly this URL. Don't use another package, another version or a copy f
 
 ## 3. Point the CLI at SakuPlay and set the API key
 
-During the internal test, the SakuPlay team issues API keys. A key starts with `prk_`. The CLI reads keys only from a file or stdin, never from arguments.
+Any signed-in Player can create an API key: sign in at [sakuplay.app/studio](https://sakuplay.app/studio) and choose **Create API key**. The key is shown once. A key starts with `prk_`. The CLI reads keys only from a file or stdin, never from arguments.
 
 1. Ask the Creator to save their key in a file only they can read, such as `~/.config/sakuplay/api-key` on macOS and Linux or `%APPDATA%\sakuplay\api-key` on Windows. If they paste the key into the chat instead, write it to that file yourself, restrict the file to the user (`chmod 600` on macOS and Linux), and don't repeat the key back.
 2. Set these two variables in the shell you run `sakuplay` from:
@@ -67,7 +67,7 @@ Ask the Creator before you publish. Publishing makes the Game public.
 sakuplay games publish ./game --video intro.mp4
 ```
 
-The command prints `gameId`, `shareUrl`, `gameUrl` and `reelId`. During the internal test, a Game published with a team key is live at once. Give the Creator the `shareUrl` (`https://sakuplay.app/g/<gameId>`); it opens the Game and plays it.
+The command prints `gameId`, `shareUrl`, `gameUrl` and `reelId`. A published Game is live at once. Give the Creator the `shareUrl` (`https://sakuplay.app/g/<gameId>`); it opens the Game and plays it.
 
 If publishing fails after the Draft exists, the refusal carries its `gameId`. Fix the cause and run `sakuplay games publish --game-id <gameId>` with whatever changed. Don't start a second Draft.
 
