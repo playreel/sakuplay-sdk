@@ -74,6 +74,10 @@
           "likeCount": {
             "type": "integer",
             "description": "Likes on this Reel; read through the cache, so up to a minute old."
+          },
+          "playCount": {
+            "type": "integer",
+            "description": "Qualified Plays of the Game from all its Reels; read through the cache, so up to a minute old."
           }
         },
         "required": [
@@ -85,7 +89,8 @@
           "playbackUrl",
           "posterUrl",
           "publishedAt",
-          "likeCount"
+          "likeCount",
+          "playCount"
         ]
       },
       "FeedCreator": {
@@ -260,6 +265,10 @@
             "type": "integer",
             "description": "Likes on all of the Game's listed Reels together."
           },
+          "playCount": {
+            "type": "integer",
+            "description": "Qualified Plays of the Game from all its Reels."
+          },
           "leaderboard": {
             "$ref": "#/components/schemas/ShareLeaderboard"
           }
@@ -272,6 +281,7 @@
           "reel",
           "publishedAt",
           "likeCount",
+          "playCount",
           "leaderboard"
         ]
       },

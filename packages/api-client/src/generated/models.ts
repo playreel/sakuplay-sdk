@@ -210,6 +210,11 @@ export interface FeedReel {
    */
   likeCount: number;
   /**
+   * Qualified Plays of the Game from all its Reels; read through the cache, so
+   * up to a minute old.
+   */
+  playCount: number;
+  /**
    * Progressive MP4 (getReelVideo); supports HTTP Range.
    */
   playbackUrl: string;
@@ -393,6 +398,10 @@ export interface GameShare {
    * Likes on all of the Game's listed Reels together.
    */
   likeCount: number;
+  /**
+   * Qualified Plays of the Game from all its Reels.
+   */
+  playCount: number;
   /**
    * ISO 8601 timestamp.
    */
