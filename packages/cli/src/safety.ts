@@ -14,6 +14,14 @@ const reasons: readonly ReportReason[] = [
   'other',
 ];
 
+export function reportReasonFrom(raw: string | undefined): ReportReason {
+  const reason = reasons.find((known) => known === raw);
+  if (!reason) {
+    throw new CliRefusal('usage', `Pass --reason with one of: ${reasons.join(', ')}.`, 2);
+  }
+  return reason;
+}
+
 function uuidOnly(target: string, what: string): string {
   if (isUuid(target)) return target;
   throw new CliRefusal('invalid_target', `${target} is not a ${what} id (UUID).`, 2);
@@ -26,10 +34,7 @@ export function reportReel(
   request: { reason: string | undefined; note: string | undefined },
 ) {
   const reelId = uuidOnly(target, 'Reel');
-  const reason = reasons.find((known) => known === request.reason);
-  if (!reason) {
-    throw new CliRefusal('usage', `Pass --reason with one of: ${reasons.join(', ')}.`, 2);
-  }
+  const reason = reportReasonFrom(request.reason);
   return asPlayer(io, options, (client) =>
     client.reportReel({ reelId, reason, ...(request.note ? { note: request.note } : {}) }),
   );

@@ -82,6 +82,53 @@ export interface Block {
   playerId: string;
 }
 
+export interface Comment {
+  author: { avatarUrl: string | null; displayName: string | null; playerId: string };
+  body: string;
+  /**
+   * True when the Game's Creator wrote it.
+   */
+  byCreator: boolean;
+  /**
+   * The comment.
+   */
+  commentId: string;
+  /**
+   * ISO 8601 timestamp.
+   */
+  createdAt: string;
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
+export interface CommentPage {
+  comments: Comment[];
+  /**
+   * All shown comments on the Game.
+   */
+  count: number;
+  nextCursor: string | null;
+}
+
+export interface CommentReport {
+  /**
+   * The reported comment.
+   */
+  commentId: string;
+  /**
+   * ISO 8601 timestamp.
+   */
+  createdAt: string;
+  note: string | null;
+  reason: "spam" | "sexual" | "violent" | "hateful" | "illegal" | "other";
+  /**
+   * The report.
+   */
+  reportId: string;
+}
+
 export interface CreatedApiKey {
   /**
    * ISO 8601 timestamp.
@@ -513,6 +560,12 @@ export interface MyGames {
   games: Game[];
 }
 
+export type OpenCommentReport = CommentReport & { authorId: string; body: string; gameId: string; reporterId: string };
+
+export interface OpenCommentReports {
+  reports: OpenCommentReport[];
+}
+
 export type OpenReport = Report & { gameId: string; reelKind: "intro" | "play"; reporterId: string; uploaderId: string };
 
 export interface OpenReports {
@@ -710,6 +763,11 @@ export interface Refusal {
    * With rate_limited: ISO 8601 time (next UTC midnight) when the limit resets.
    */
   resetAt?: string;
+}
+
+export interface RemovedComment {
+  commentId: string;
+  removed: true;
 }
 
 export interface Report {
