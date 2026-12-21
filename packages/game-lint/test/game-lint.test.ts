@@ -146,6 +146,26 @@ describe('parseManifest', () => {
     expect(isGenre('platformer')).toBe(false);
   });
 
+  it('keeps a trimmed description and how to play within their limits', () => {
+    const base = { title: 'x', genre: 'arcade', orientation: 'portrait' };
+    expect(
+      parseManifest(
+        JSON.stringify({ ...base, description: ' Stack blocks. ', howToPlay: 'Tap to drop.' }),
+      ),
+    ).toMatchObject({
+      ok: true,
+      manifest: { description: 'Stack blocks.', howToPlay: 'Tap to drop.' },
+    });
+    for (const extra of [
+      { description: '' },
+      { description: 'x'.repeat(301) },
+      { howToPlay: '   ' },
+      { howToPlay: 'x'.repeat(501) },
+    ]) {
+      expect(parseManifest(JSON.stringify({ ...base, ...extra })).ok).toBe(false);
+    }
+  });
+
   it('accepts the ADR-0004 data shape with the SDK', () => {
     const result = parseManifest(
       JSON.stringify({

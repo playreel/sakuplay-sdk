@@ -1,6 +1,8 @@
 {
   "title": "Dot Dash",
   "genre": "arcade",
+  "description": "Dash between lanes and dodge the falling dots.",
+  "howToPlay": "Tap left or right to switch lanes. Grab stars for points; one hit ends the run.",
   "tags": ["one-tap", "reflex"],
   "orientation": "portrait",
   "sdk": 1,
