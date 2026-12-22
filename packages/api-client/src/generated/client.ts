@@ -8,6 +8,7 @@ import {
   Transport,
 } from "./_/index.js";
 import type {
+  ActionResults,
   Authorization,
   Ban,
   Block,
@@ -38,6 +39,7 @@ import type {
   OpenReports,
   PlayReelDraft,
   Player,
+  PlayerAction,
   PublishedGame,
   PublishedPlayReel,
   Purge,
@@ -326,6 +328,14 @@ export interface Client {
    */
   purgeGame(request: PurgeGameRequest, options?: RequestOptions): Promise<PurgeGameResponse>;
   /**
+   * Deliver actions a Player took while the account was out of reach
+   *
+   * Signed-in Players only. At most 50 actions, applied in order, each on its
+   * own: one refusal does not stop the rest. Every action states the wanted end
+   * state, so a Host that lost the response sends the same batch again.
+   */
+  pushActions(request: PushActionsRequest, options?: RequestOptions): Promise<PushActionsResponse>;
+  /**
    * Record a Play Session started from a Reel, or mark it a Qualified Play
    *
    * Public; a Host calls it when a Play opens (`qualified: false`) and again
@@ -509,6 +519,7 @@ export function bind(transport: Transport): Client {
     publishGame: (request, options) => transport.send(PublishGameOperation, request, options),
     publishPlayReel: (request, options) => transport.send(PublishPlayReelOperation, request, options),
     purgeGame: (request, options) => transport.send(PurgeGameOperation, request, options),
+    pushActions: (request, options) => transport.send(PushActionsOperation, request, options),
     recordPlay: (request, options) => transport.send(RecordPlayOperation, request, options),
     refreshSession: (request, options) => transport.send(RefreshSessionOperation, request, options),
     removeComment: (request, options) => transport.send(RemoveCommentOperation, request, options),
@@ -928,6 +939,12 @@ export interface PurgeGameRequest {
 }
 
 export type PurgeGameResponse = Purge;
+
+export interface PushActionsRequest {
+  actions: PlayerAction[];
+}
+
+export type PushActionsResponse = ActionResults;
 
 export interface RecordPlayRequest {
   playId: string;
@@ -1421,6 +1438,14 @@ const PurgeGameOperation: Operation = {
   body: "flat",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const PushActionsOperation: Operation = {
+  method: "POST",
+  route: "/me/actions",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
 };
 
 const RecordPlayOperation: Operation = {

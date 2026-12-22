@@ -47,6 +47,30 @@ export interface AcceptedVideo {
   width: number;
 }
 
+export interface ActionResult {
+  /**
+   * Why a refused action was refused: not_found or invalid_action.
+   */
+  code?: string;
+  id: string;
+  /**
+   * For an applied reel.like: likes on the Reel, read fresh.
+   */
+  likeCount?: number;
+  /**
+   * applied: the account now holds the wanted state. refused: it never will; do
+   * not retry.
+   */
+  outcome: "applied" | "refused";
+}
+
+export interface ActionResults {
+  /**
+   * One per action, in the order sent.
+   */
+  results: ActionResult[];
+}
+
 export interface Authorization {
   /**
    * Open it in the system browser; AuthKit redirects to `redirectUri`.
@@ -684,6 +708,27 @@ export interface Player {
    * The WorkOS user; null only for a guest Player.
    */
   workosUserId: string | null;
+}
+
+export interface PlayerAction {
+  /**
+   * Chosen by the caller; names this action in the results.
+   */
+  id: string;
+  /**
+   * reel.like sets whether the caller likes a Reel; game.bookmark whether a
+   * Game is saved.
+   */
+  kind: "reel.like" | "game.bookmark";
+  /**
+   * A reelId for reel.like, a gameId for game.bookmark.
+   */
+  target: string;
+  /**
+   * The state the Player wants, not a toggle, so sending it again changes
+   * nothing.
+   */
+  want: boolean;
 }
 
 export interface PosterUpload {
