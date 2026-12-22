@@ -49,7 +49,8 @@ export interface AcceptedVideo {
 
 export interface ActionResult {
   /**
-   * Why a refused action was refused: not_found or invalid_action.
+   * Why a refused action was refused: not_found, invalid_action, or for
+   * comment.post rate_limited (the daily comment limit).
    */
   code?: string;
   id: string;
@@ -58,8 +59,8 @@ export interface ActionResult {
    */
   likeCount?: number;
   /**
-   * applied: the account now holds the wanted state. refused: it never will; do
-   * not retry.
+   * applied: the account now holds the wanted state or the comment. refused: it
+   * never will; do not retry.
    */
   outcome: "applied" | "refused";
 }
@@ -712,23 +713,29 @@ export interface Player {
 
 export interface PlayerAction {
   /**
-   * Chosen by the caller; names this action in the results.
+   * For comment.post: 1 to 500 characters. A comment already posted under this
+   * id is not posted again.
+   */
+  body?: string;
+  /**
+   * Chosen by the caller; names this action in the results. For comment.post it
+   * becomes the commentId.
    */
   id: string;
   /**
    * reel.like sets whether the caller likes a Reel; game.bookmark whether a
-   * Game is saved.
+   * Game is saved; comment.post adds one comment to a Game.
    */
-  kind: "reel.like" | "game.bookmark";
+  kind: "reel.like" | "game.bookmark" | "comment.post";
   /**
-   * A reelId for reel.like, a gameId for game.bookmark.
+   * A reelId for reel.like, a gameId for game.bookmark and comment.post.
    */
   target: string;
   /**
-   * The state the Player wants, not a toggle, so sending it again changes
-   * nothing.
+   * For reel.like and game.bookmark: the state the Player wants, not a toggle,
+   * so sending it again changes nothing.
    */
-  want: boolean;
+  want?: boolean;
 }
 
 export interface PosterUpload {

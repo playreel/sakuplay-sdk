@@ -169,10 +169,12 @@ Commands:
                          Print which of these Reels (at most 30) the signed-in Player likes
   actions push (--data <json> | --data-file <path>)
                          Deliver up to 50 actions a Player took while offline, as a JSON array
-                         of { id, kind, target, want }: kind reel.like with a reelId or
-                         game.bookmark with a gameId, want the state the Player wants. Prints
-                         one result per action (applied or refused); sending the same batch
-                         again changes nothing (- reads stdin)
+                         of { id, kind, target, want } or { id, kind, target, body }: kind
+                         reel.like with a reelId or game.bookmark with a gameId and want the
+                         state the Player wants; kind comment.post with a gameId and body the
+                         comment, posted once under that id. Prints one result per action
+                         (applied or refused); sending the same batch again changes nothing
+                         (- reads stdin)
   plays record --reel <reelId> [--play-id <uuid>] [--qualified]
                          Record a Play Session from a Reel as a Host does (no sign-in needed);
                          repeat with the printed playId and --qualified once it is a Qualified

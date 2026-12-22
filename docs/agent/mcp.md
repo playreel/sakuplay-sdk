@@ -63,7 +63,7 @@ Call `sakuplay_guide` first. It returns a short guide and the full CLI reference
 | `games_share`                                                               | What the share page `/g/<gameId>` shows.                                     |
 | `games_search`                                                              | Listed Games by words, genre and popularity.                                 |
 | `games_bookmark`, `games_unbookmark`, `games_bookmarks`                     | Save Games to come back to, and list the saved ones.                         |
-| `actions_push`                                                              | Deliver actions a Player took while offline (likes, saved Games).            |
+| `actions_push`                                                              | Deliver actions a Player took while offline (likes, saved Games, comments).  |
 | `reels_publish`                                                             | Upload a Play Reel (a gameplay recording) for a published Game.              |
 | `games_scores_top`                                                          | A leaderboard page of a Game.                                                |
 | `games_data_load`, `games_data_save`, `games_stats_show`, `games_stats_add` | Read and write the signed-in Player's Game Data, as a Game would.            |

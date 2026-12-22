@@ -185,10 +185,10 @@ export const mcpTools: readonly Tool[] = [
   {
     name: 'actions_push',
     description:
-      'Deliver up to 50 actions a Player took while offline. Each action states the wanted end state, so sending the same batch again changes nothing.',
+      'Deliver up to 50 actions a Player took while offline. A like or saved Game states the wanted end state and a comment is posted once under its id, so sending the same batch again changes nothing.',
     fields: {
       actions: text(
-        'A JSON array of { id, kind, target, want }: kind reel.like with a reelId or game.bookmark with a gameId.',
+        'A JSON array of { id, kind, target, want }: kind reel.like with a reelId or game.bookmark with a gameId; or { id, kind: comment.post, target: gameId, body } to post one comment under that id.',
       ),
     },
     argv: (args) => ['actions', 'push', '--data', s(args.actions)],

@@ -2270,11 +2270,11 @@
               "applied",
               "refused"
             ],
-            "description": "applied: the account now holds the wanted state. refused: it never will; do not retry."
+            "description": "applied: the account now holds the wanted state or the comment. refused: it never will; do not retry."
           },
           "code": {
             "type": "string",
-            "description": "Why a refused action was refused: not_found or invalid_action."
+            "description": "Why a refused action was refused: not_found, invalid_action, or for comment.post rate_limited (the daily comment limit)."
           },
           "likeCount": {
             "type": "integer",
@@ -2292,32 +2292,38 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Chosen by the caller; names this action in the results."
+            "description": "Chosen by the caller; names this action in the results. For comment.post it becomes the commentId."
           },
           "kind": {
             "type": "string",
             "enum": [
               "reel.like",
-              "game.bookmark"
+              "game.bookmark",
+              "comment.post"
             ],
-            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved."
+            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved; comment.post adds one comment to a Game."
           },
           "target": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64,
-            "description": "A reelId for reel.like, a gameId for game.bookmark."
+            "description": "A reelId for reel.like, a gameId for game.bookmark and comment.post."
           },
           "want": {
             "type": "boolean",
-            "description": "The state the Player wants, not a toggle, so sending it again changes nothing."
+            "description": "For reel.like and game.bookmark: the state the Player wants, not a toggle, so sending it again changes nothing."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "For comment.post: 1 to 500 characters. A comment already posted under this id is not posted again."
           }
         },
         "required": [
           "id",
           "kind",
-          "target",
-          "want"
+          "target"
         ]
       }
     },
