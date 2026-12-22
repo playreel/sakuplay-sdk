@@ -414,6 +414,10 @@
             ],
             "description": "Square JPEG; null when unset."
           },
+          "followerCount": {
+            "type": "integer",
+            "description": "Players following this Creator."
+          },
           "games": {
             "type": "array",
             "items": {
@@ -427,6 +431,7 @@
           "displayName",
           "bio",
           "avatarUrl",
+          "followerCount",
           "games"
         ]
       },
@@ -2242,6 +2247,75 @@
           "bookmarked"
         ]
       },
+      "CreatorFollow": {
+        "type": "object",
+        "properties": {
+          "creatorId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Creator's Player id."
+          },
+          "following": {
+            "type": "boolean",
+            "description": "Whether the caller follows the Creator now."
+          },
+          "followerCount": {
+            "type": "integer",
+            "description": "The Creator's followers now."
+          }
+        },
+        "required": [
+          "creatorId",
+          "following",
+          "followerCount"
+        ]
+      },
+      "FollowingPage": {
+        "type": "object",
+        "properties": {
+          "creators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedCreator"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Absent on the last page."
+          }
+        },
+        "required": [
+          "creators"
+        ]
+      },
+      "FollowedCreator": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Creator's Player id."
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Square JPEG; null when unset."
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "avatarUrl"
+        ]
+      },
       "ActionResults": {
         "type": "object",
         "properties": {
@@ -2299,22 +2373,23 @@
             "enum": [
               "reel.like",
               "game.bookmark",
+              "creator.follow",
               "comment.post",
               "reel.report",
               "player.block",
               "play.record"
             ],
-            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved; comment.post adds one comment to a Game; reel.report reports a Reel once; player.block sets whether a Creator is blocked; play.record records a Play or marks it qualified. A guest may send the last three."
+            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved; creator.follow whether a Creator (target: their Player id) is followed; comment.post adds one comment to a Game; reel.report reports a Reel once; player.block sets whether a Creator is blocked; play.record records a Play or marks it qualified. A guest may send the last three."
           },
           "target": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64,
-            "description": "A reelId for reel.like and reel.report, a gameId for game.bookmark and comment.post, a playerId for player.block, the playId for play.record."
+            "description": "A reelId for reel.like and reel.report, a gameId for game.bookmark and comment.post, a playerId for player.block and creator.follow, the playId for play.record."
           },
           "want": {
             "type": "boolean",
-            "description": "For reel.like, game.bookmark and player.block: the state the Player wants, not a toggle, so sending it again changes nothing. For play.record: whether the Play is qualified; a qualified Play stays qualified."
+            "description": "For reel.like, game.bookmark, creator.follow and player.block: the state the Player wants, not a toggle, so sending it again changes nothing. For play.record: whether the Play is qualified; a qualified Play stays qualified."
           },
           "reason": {
             "type": "string",
@@ -9583,6 +9658,420 @@
           },
           "400": {
             "description": "invalid_request: a gameId, the cursor or the limit is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/creators/{playerId}/follow": {
+      "put": {
+        "operationId": "followCreator",
+        "tags": [
+          "players"
+        ],
+        "summary": "Follow a Creator",
+        "description": "Signed-in Players only; idempotent. listMyFollowing and listFollowingGames show the change at once.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Creator's Player id."
+            },
+            "required": true,
+            "description": "The Creator's Player id.",
+            "name": "playerId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Creator is followed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the playerId is malformed, or it is the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such Creator (unknown, a guest or banned).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unfollowCreator",
+        "tags": [
+          "players"
+        ],
+        "summary": "Stop following a Creator",
+        "description": "Signed-in Players only; idempotent. listMyFollowing and listFollowingGames show the change at once.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Creator's Player id."
+            },
+            "required": true,
+            "description": "The Creator's Player id.",
+            "name": "playerId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Creator is not followed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the playerId is malformed, or it is the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such Creator (unknown, a guest or banned).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/following": {
+      "get": {
+        "operationId": "listMyFollowing",
+        "tags": [
+          "players"
+        ],
+        "summary": "The Creators the signed-in Player follows, newest first",
+        "description": "Pass `creatorIds` to ask which of those Creators are followed, for example to draw a follow button.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated Player ids, at most 30: only these Creators."
+            },
+            "required": false,
+            "description": "Comma-separated Player ids, at most 30: only these Creators.",
+            "name": "creatorIds",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,4}$",
+              "description": "nextCursor of the last page."
+            },
+            "required": false,
+            "description": "nextCursor of the last page.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24,
+              "description": "Items per page, at most 48."
+            },
+            "required": false,
+            "description": "Items per page, at most 48.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of followed Creators.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowingPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: a creatorId, the cursor or the limit is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/following/games": {
+      "get": {
+        "operationId": "listFollowingGames",
+        "tags": [
+          "games"
+        ],
+        "summary": "Games from the Creators the signed-in Player follows, newest first",
+        "description": "Each listed Game by a followed Creator, as its Intro Reel.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,4}$",
+              "description": "nextCursor of the last page."
+            },
+            "required": false,
+            "description": "nextCursor of the last page.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24,
+              "description": "Items per page, at most 48."
+            },
+            "required": false,
+            "description": "Items per page, at most 48.",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of Games.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the cursor or the limit is malformed.",
             "content": {
               "application/json": {
                 "schema": {

@@ -187,6 +187,21 @@ export interface CreatedGuest {
   token: string;
 }
 
+export interface CreatorFollow {
+  /**
+   * The Creator's Player id.
+   */
+  creatorId: string;
+  /**
+   * The Creator's followers now.
+   */
+  followerCount: number;
+  /**
+   * Whether the caller follows the Creator now.
+   */
+  following: boolean;
+}
+
 export interface CreatorGame {
   /**
    * Read-only, derived from the published Manifest: `none` is a static page
@@ -225,6 +240,10 @@ export interface CreatorProfile {
   avatarUrl: string | null;
   bio: string | null;
   displayName: string | null;
+  /**
+   * Players following this Creator.
+   */
+  followerCount: number;
   /**
    * Published, listed Games, newest first, at most 100.
    */
@@ -323,6 +342,26 @@ export interface FeedReel {
    */
   reelId: string;
   title: string;
+}
+
+export interface FollowedCreator {
+  /**
+   * Square JPEG; null when unset.
+   */
+  avatarUrl: string | null;
+  displayName: string | null;
+  /**
+   * The Creator's Player id.
+   */
+  id: string;
+}
+
+export interface FollowingPage {
+  creators: FollowedCreator[];
+  /**
+   * Absent on the last page.
+   */
+  nextCursor?: string;
 }
 
 export interface Game {
@@ -725,11 +764,12 @@ export interface PlayerAction {
   id: string;
   /**
    * reel.like sets whether the caller likes a Reel; game.bookmark whether a
-   * Game is saved; comment.post adds one comment to a Game; reel.report reports
-   * a Reel once; player.block sets whether a Creator is blocked; play.record
+   * Game is saved; creator.follow whether a Creator (target: their Player id)
+   * is followed; comment.post adds one comment to a Game; reel.report reports a
+   * Reel once; player.block sets whether a Creator is blocked; play.record
    * records a Play or marks it qualified. A guest may send the last three.
    */
-  kind: "reel.like" | "game.bookmark" | "comment.post" | "reel.report" | "player.block" | "play.record";
+  kind: "reel.like" | "game.bookmark" | "creator.follow" | "comment.post" | "reel.report" | "player.block" | "play.record";
   /**
    * For reel.report: why. One report per Player per Reel; a second one changes
    * nothing.
@@ -741,13 +781,15 @@ export interface PlayerAction {
   reel?: string;
   /**
    * A reelId for reel.like and reel.report, a gameId for game.bookmark and
-   * comment.post, a playerId for player.block, the playId for play.record.
+   * comment.post, a playerId for player.block and creator.follow, the playId
+   * for play.record.
    */
   target: string;
   /**
-   * For reel.like, game.bookmark and player.block: the state the Player wants,
-   * not a toggle, so sending it again changes nothing. For play.record: whether
-   * the Play is qualified; a qualified Play stays qualified.
+   * For reel.like, game.bookmark, creator.follow and player.block: the state
+   * the Player wants, not a toggle, so sending it again changes nothing. For
+   * play.record: whether the Play is qualified; a qualified Play stays
+   * qualified.
    */
   want?: boolean;
 }
