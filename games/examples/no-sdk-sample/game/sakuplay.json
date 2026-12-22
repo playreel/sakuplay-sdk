@@ -1,6 +1,8 @@
 {
   "title": "Tap Tower",
   "genre": "arcade",
+  "description": "Stack swinging blocks as high as you can.",
+  "howToPlay": "Tap to drop the block. Land it on the tower; the overhang is cut off.",
   "tags": ["one-tap", "stacking"],
   "orientation": "portrait"
 }

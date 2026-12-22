@@ -47,6 +47,36 @@ export function listFeed(
   );
 }
 
+const catalogSorts = new Set(['popular', 'new']);
+
+export function searchCatalog(
+  io: Io,
+  options: GlobalOptions,
+  request: {
+    query: string;
+    genre: string | undefined;
+    sort: string | undefined;
+    limit: string | undefined;
+    cursor: string | undefined;
+  },
+): Promise<unknown> {
+  const { query, genre, sort, cursor } = request;
+  if (sort !== undefined && !catalogSorts.has(sort)) {
+    throw new CliRefusal('usage', 'Pass --sort popular or --sort new.', 2);
+  }
+  const limit = parseLimit(request.limit);
+  const words = query.trim();
+  return anonymous(io, options, (client) =>
+    client.searchGames({
+      ...(words === '' ? {} : { q: words }),
+      ...(genre === undefined ? {} : { genre }),
+      ...(sort === undefined ? {} : { sort: sort as 'popular' | 'new' }),
+      ...(limit === undefined ? {} : { limit }),
+      ...(cursor === undefined ? {} : { cursor }),
+    }),
+  );
+}
+
 export function launchGame(io: Io, options: GlobalOptions, gameId: string): Promise<unknown> {
   return anonymous(io, options, (client) => client.launchGame({ gameId }));
 }

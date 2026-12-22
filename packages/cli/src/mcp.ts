@@ -152,6 +152,25 @@ export const mcpTools: readonly Tool[] = [
     argv: (args) => ['games', 'share', '--', s(args.gameId)],
   },
   {
+    name: 'games_search',
+    description:
+      'Listed Games whose title, description or Creator name holds the words, most played first (no sign-in needed).',
+    fields: {
+      query: maybe(text('Words to look for.')),
+      genre: maybe(text('Only Games of this genre.')),
+      sort: maybe(text('popular (default) or new.')),
+      limit: maybe(whole('Games per page, at most 48.')),
+      cursor: maybe(text('nextCursor of the last page.')),
+    },
+    argv: (args) => [
+      ...flags(args, ['genre', 'sort', 'limit', 'cursor']),
+      'games',
+      'search',
+      '--',
+      ...(args.query === undefined ? [] : [s(args.query)]),
+    ],
+  },
+  {
     name: 'games_poster',
     description: "Replace a published Game's poster with a JPEG.",
     fields: { gameId, file: text('Path to the JPEG.') },

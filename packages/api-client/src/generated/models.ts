@@ -82,6 +82,17 @@ export interface Block {
   playerId: string;
 }
 
+export interface CatalogPage {
+  /**
+   * Each listed Game as its Intro Reel, with the Game's play count.
+   */
+  games: FeedReel[];
+  /**
+   * Pass as `cursor` for the next page; absent on the last page.
+   */
+  nextCursor?: string;
+}
+
 export interface Comment {
   author: { avatarUrl: string | null; displayName: string | null; playerId: string };
   body: string;
@@ -245,6 +256,10 @@ export interface FeedReel {
    */
   dataUse: DataUse;
   /**
+   * The Manifest's description; absent when it has none.
+   */
+  description?: string;
+  /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
    */
   gameId: string;
@@ -253,9 +268,18 @@ export interface FeedReel {
    */
   genre?: string;
   /**
+   * The Manifest's howToPlay: controls and goal; absent when it has none.
+   */
+  howToPlay?: string;
+  /**
    * Likes on this Reel; read through the cache, so up to a minute old.
    */
   likeCount: number;
+  /**
+   * Qualified Plays of the Game from all its Reels; read through the cache, so
+   * up to a minute old.
+   */
+  playCount: number;
   /**
    * Progressive MP4 (getReelVideo); supports HTTP Range.
    */
@@ -424,6 +448,10 @@ export interface GameShare {
    */
   dataUse: DataUse;
   /**
+   * The Manifest's description; absent when it has none.
+   */
+  description?: string;
+  /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
    */
   gameId: string;
@@ -431,6 +459,10 @@ export interface GameShare {
    * Lowercased Manifest genre.
    */
   genre?: string;
+  /**
+   * The Manifest's howToPlay: controls and goal; absent when it has none.
+   */
+  howToPlay?: string;
   /**
    * The Manifest's showcase leaderboard, shown on the Game page by day, week,
    * month and all time; null when the Game has none.
@@ -440,6 +472,10 @@ export interface GameShare {
    * Likes on all of the Game's listed Reels together.
    */
   likeCount: number;
+  /**
+   * Qualified Plays of the Game from all its Reels.
+   */
+  playCount: number;
   /**
    * ISO 8601 timestamp.
    */

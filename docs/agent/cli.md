@@ -115,6 +115,9 @@ Commands:
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
   games share <gameId>   Print what the share page /g/<gameId> shows: title, Creator, Intro Reel
                          and dataUse (none, sdk or player) (no sign-in needed)
+  games search [words] [--genre <genre>] [--sort popular|new] [--limit <n>] [--cursor <cursor>]
+                         Print listed Games whose title, description or Creator name holds the
+                         words, most played first (or newest with --sort new) (no sign-in needed)
   feed [--limit <n>] [--cursor <cursor>] [--genre <genre>] [--game-id <id>] [--creator-id <id>]
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre

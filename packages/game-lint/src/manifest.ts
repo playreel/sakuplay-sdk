@@ -66,6 +66,8 @@ const ManifestSchema = z
       .trim()
       .toLowerCase()
       .pipe(z.enum(genres, { error: genreError })),
+    description: z.string().trim().min(1).max(300).optional(),
+    howToPlay: z.string().trim().min(1).max(500).optional(),
     tags: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
     orientation: z.literal('portrait'),
     sdk: z.literal(1).optional(),

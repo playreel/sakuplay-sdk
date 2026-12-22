@@ -11,6 +11,7 @@ import type {
   Authorization,
   Ban,
   Block,
+  CatalogPage,
   Comment,
   CommentPage,
   CommentReport,
@@ -357,6 +358,15 @@ export interface Client {
    */
   restoreReel(request: RestoreReelRequest, options?: RequestOptions): Promise<RestoreReelResponse>;
   /**
+   * Every listed Game, searchable
+   *
+   * Public. Lists each listed Game once, by its Intro Reel. `q` matches the
+   * title, the Manifest description and the Creator name, without case.
+   * `sort=popular` (default) puts the most Qualified Plays first; `sort=new`
+   * the newest. Read through the cache, so up to about a minute old.
+   */
+  searchGames(request?: SearchGamesRequest, options?: RequestOptions): Promise<SearchGamesResponse>;
+  /**
    * Start a WorkOS AuthKit sign-in in the browser (authorization code + PKCE)
    *
    * For public clients (the apps, `sakuplay login --browser`). Open
@@ -482,6 +492,7 @@ export function bind(transport: Transport): Client {
     reportReel: (request, options) => transport.send(ReportReelOperation, request, options),
     restoreGame: (request, options) => transport.send(RestoreGameOperation, request, options),
     restoreReel: (request, options) => transport.send(RestoreReelOperation, request, options),
+    searchGames: (request, options) => transport.send(SearchGamesOperation, request, options),
     startAuthorization: (request, options) => transport.send(StartAuthorizationOperation, request, options),
     startDeviceAuthorization: (request, options) => transport.send(StartDeviceAuthorizationOperation, request, options),
     submitScore: (request, options) => transport.send(SubmitScoreOperation, request, options),
@@ -937,6 +948,28 @@ export interface RestoreReelRequest {
 
 export type RestoreReelResponse = Restored;
 
+export interface SearchGamesRequest {
+  /**
+   * Words to look for in the title, description or Creator name.
+   */
+  q?: string;
+  /**
+   * Only Games of this Genre (one of listGenres).
+   */
+  genre?: string;
+  sort?: "popular" | "new";
+  /**
+   * nextCursor of the last page.
+   */
+  cursor?: string;
+  /**
+   * Games per page, at most 48.
+   */
+  limit?: number;
+}
+
+export type SearchGamesResponse = CatalogPage;
+
 export interface StartAuthorizationRequest {
   /**
    * BASE64URL(SHA-256(code verifier)), S256.
@@ -1366,6 +1399,14 @@ const RestoreReelOperation: Operation = {
   route: "/admin/reels/{reelId}/restore",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const SearchGamesOperation: Operation = {
+  method: "GET",
+  route: "/catalog",
+  query: { q: "q", genre: "genre", sort: "sort", cursor: "cursor", limit: "limit" },
+  response: null,
+  errors: { "400": true, "500": true, "502": true },
 };
 
 const StartAuthorizationOperation: Operation = {
