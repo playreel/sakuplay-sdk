@@ -119,6 +119,41 @@ export interface CatalogPage {
   nextCursor?: string;
 }
 
+export interface Collection {
+  description: string | null;
+  /**
+   * The listed Games in the admin's order, at most 24; Games no longer listed
+   * are left out.
+   */
+  games: FeedReel[];
+  /**
+   * Chosen by the admin: 1-40 lowercase letters, digits and dashes.
+   */
+  id: string;
+  title: string;
+}
+
+export interface CollectionBody {
+  description?: string | null;
+  /**
+   * The Games in order; repeats are dropped.
+   */
+  gameIds: string[];
+  /**
+   * Lower comes first; ties by id.
+   */
+  position?: number;
+  /**
+   * false keeps it as a draft that listCollections does not show.
+   */
+  published?: boolean;
+  title: string;
+}
+
+export interface Collections {
+  collections: Collection[];
+}
+
 export interface Comment {
   author: { avatarUrl: string | null; displayName: string | null; playerId: string };
   body: string;
@@ -1082,6 +1117,8 @@ export interface StatIncremented {
    */
   value: number;
 }
+
+export type StoredCollection = CollectionBody & { id: string };
 
 export interface SyncedBatch {
   /**

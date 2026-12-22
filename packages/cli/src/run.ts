@@ -37,6 +37,7 @@ import { previewGame } from './preview.js';
 import { likedReels, likeReel, recordPlay } from './reels.js';
 import { pushActions } from './actions.js';
 import { bookmarkGame, listBookmarks } from './bookmarks.js';
+import { deleteCollection, putCollection } from './collections.js';
 import { followCreator, listFollowing, listFollowingGames } from './follows.js';
 import { blockPlayer, dismissReport, listBlocks, listReports, reportReel } from './safety.js';
 import {
@@ -165,6 +166,12 @@ Commands:
                          dismiss-comment)
   admin dismiss-comment <reportId>
                          Admins only: close a comment report and keep the comment
+  admin collection-set <collectionId> --title <text> [--description <text>]
+         [--position <n>] [--draft] --games <gameId,gameId,...>
+                         Admins only: create or replace an editor collection (at most 24
+                         Games, in order; lower --position comes first; --draft hides it)
+  admin collection-remove <collectionId>
+                         Admins only: delete an editor collection
                          Admin commands are idempotent and repeat until every file and video
                          has moved
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
@@ -190,6 +197,8 @@ Commands:
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre
                          keeps only Games of that genre (no sign-in needed)
+  collections            Print the published editor collections with their Games (no sign-in
+                         needed)
   genres                 List every Genre a Game can declare with its count of listed Games
                          (no sign-in needed)
   reels download <reelId> video|poster --out <file>
@@ -272,6 +281,10 @@ function parse(argv: readonly string[]) {
         poster: { type: 'string' },
         out: { type: 'string' },
         title: { type: 'string' },
+        description: { type: 'string' },
+        position: { type: 'string' },
+        draft: { type: 'boolean', default: false },
+        games: { type: 'string' },
         'game-id': { type: 'string' },
         reason: { type: 'string' },
         note: { type: 'string' },
@@ -484,6 +497,16 @@ function adminCommand(io: Io, options: GlobalOptions, { values, positionals }: P
     return dismissReport(io, options, target);
   }
   if (!target || extra.length > 0) throw usageRefusal('Pass exactly one id.');
+  if (action === 'collection-set') {
+    return putCollection(io, options, target, {
+      title: values.title,
+      description: values.description,
+      position: values.position,
+      draft: values.draft,
+      games: values.games,
+    });
+  }
+  if (action === 'collection-remove') return deleteCollection(io, options, target);
   if (action === 'takedown') return takeDown(io, options, target, values.reason);
   if (action === 'restore') return restore(io, options, target);
   if (action === 'purge') return purge(io, options, target, values.reason);
@@ -548,6 +571,9 @@ async function dispatch(io: Io, argv: readonly string[]): Promise<unknown> {
     });
   }
   if (command === 'genres') return anonymous(io, options, (client) => client.listGenres());
+  if (command === 'collections') {
+    return anonymous(io, options, (client) => client.listCollections());
+  }
   if (command === 'login') {
     return login(io, options, { browser: values.browser, port: values.port });
   }
