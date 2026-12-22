@@ -158,7 +158,11 @@ export const mcpTools: readonly Tool[] = [
     fields: {
       query: maybe(text('Words to look for.')),
       genre: maybe(text('Only Games of this genre.')),
-      sort: maybe(text('popular (default) or new.')),
+      sort: maybe(
+        text(
+          'popular (default, all-time plays), today, week (last 7 days), rising (gain over the week before) or new.',
+        ),
+      ),
       limit: maybe(whole('Games per page, at most 48.')),
       cursor: maybe(text('nextCursor of the last page.')),
     },

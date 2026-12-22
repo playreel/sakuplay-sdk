@@ -170,9 +170,12 @@ Commands:
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
   games share <gameId>   Print what the share page /g/<gameId> shows: title, Creator, Intro Reel
                          and dataUse (none, sdk or player) (no sign-in needed)
-  games search [words] [--genre <genre>] [--sort popular|new] [--limit <n>] [--cursor <cursor>]
+  games search [words] [--genre <genre>] [--sort popular|today|week|rising|new] [--limit <n>]
+         [--cursor <cursor>]
                          Print listed Games whose title, description or Creator name holds the
-                         words, most played first (or newest with --sort new) (no sign-in needed)
+                         words, most played first; --sort today or week ranks by Qualified Plays
+                         today (UTC) or in the last 7 days, rising by the gain over the week
+                         before, new by publish time (no sign-in needed)
   games bookmark <gameId>
                          Save a listed Game as the signed-in Player; prints bookmarked
   games unbookmark <gameId>
