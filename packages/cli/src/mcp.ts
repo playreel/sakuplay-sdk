@@ -301,6 +301,28 @@ export const mcpTools: readonly Tool[] = [
     ],
   },
   {
+    name: 'games_data_sync',
+    description:
+      "Exchange one device's Game Data changes with the signed-in Player's account. A numbered batch is stored once, and the last Save the account accepts wins.",
+    fields: {
+      gameId,
+      stream: text('A UUID naming this installation.'),
+      base: maybe(whole('The revision of the last answer; default 0.')),
+      seq: maybe(whole('The number of the batch to send: 1, 2, 3 within the stream.')),
+      save: maybe({ type: 'json', description: 'With seq: the newest Save, any JSON value.' }),
+      stats: maybe(text('With seq: a JSON object of steps to add, like {"coins":3}.')),
+    },
+    argv: (args) => [
+      ...flags(args, ['stream', 'base', 'seq', 'stats']),
+      ...(args.save === undefined ? [] : [`--data=${JSON.stringify(args.save)}`]),
+      'games',
+      'data',
+      'sync',
+      '--',
+      s(args.gameId),
+    ],
+  },
+  {
     name: 'games_stats_show',
     description: "The signed-in Player's counters (Manifest data.stats) for a Game.",
     fields: { gameId },

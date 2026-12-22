@@ -67,6 +67,7 @@ Call `sakuplay_guide` first. It returns a short guide and the full CLI reference
 | `reels_publish`                                                             | Upload a Play Reel (a gameplay recording) for a published Game.              |
 | `games_scores_top`                                                          | A leaderboard page of a Game.                                                |
 | `games_data_load`, `games_data_save`, `games_stats_show`, `games_stats_add` | Read and write the signed-in Player's Game Data, as a Game would.            |
+| `games_data_sync`                                                           | Exchange one device's Game Data changes with the account, as a Host would.   |
 | `feed`, `genres`, `creators_show`                                           | Public Feed pages, Genres and Creator Profiles.                              |
 | `profile_set_name`, `profile_set_bio`, `profile_set_avatar`                 | Edit the Creator Profile.                                                    |
 | `account_delete`                                                            | Permanently delete the signed-in account. Only after the Creator confirms.   |

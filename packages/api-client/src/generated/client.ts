@@ -54,6 +54,7 @@ import type {
   ScoreSubmitted,
   Session,
   StatIncremented,
+  SyncedGameData,
   Takedown,
   Unban,
 } from "./models.js";
@@ -413,6 +414,18 @@ export interface Client {
    */
   submitScore(request: SubmitScoreRequest, options?: RequestOptions): Promise<SubmitScoreResponse>;
   /**
+   * Exchange one device's Game Data changes with the signed-in Player's account
+   *
+   * For Hosts that keep Game Data on the device. Send the account revision the
+   * device last knew and, optionally, one batch: the newest Save and summed
+   * Stats steps, numbered 1, 2, 3 within the stream of this installation. A
+   * batch is applied once: sending the same sequence again answers `duplicate`,
+   * and a skipped sequence is refused with `sync_gap`. The last Save the
+   * account accepts wins. The answer carries what changed in the account after
+   * `base`.
+   */
+  syncGameData(request: SyncGameDataRequest, options?: RequestOptions): Promise<SyncGameDataResponse>;
+  /**
    * Take a Game down: off the Feed, its Share URL and game-host
    *
    * Reversible with restoreGame. Moves the published files and its Reels to
@@ -531,6 +544,7 @@ export function bind(transport: Transport): Client {
     startAuthorization: (request, options) => transport.send(StartAuthorizationOperation, request, options),
     startDeviceAuthorization: (request, options) => transport.send(StartDeviceAuthorizationOperation, request, options),
     submitScore: (request, options) => transport.send(SubmitScoreOperation, request, options),
+    syncGameData: (request, options) => transport.send(SyncGameDataOperation, request, options),
     takeDownGame: (request, options) => transport.send(TakeDownGameOperation, request, options),
     takeDownReel: (request, options) => transport.send(TakeDownReelOperation, request, options),
     unbanPlayer: (request, options) => transport.send(UnbanPlayerOperation, request, options),
@@ -1074,6 +1088,24 @@ export interface SubmitScoreRequest {
 
 export type SubmitScoreResponse = ScoreSubmitted;
 
+export interface SyncGameDataRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * The `revision` of the last answer; 0 on a device that has none.
+   */
+  base: number;
+  batch?: { save?: { data?: unknown }; seq: number; stats?: { [key: string]: number } };
+  /**
+   * A UUID this installation made once for this Game and Player.
+   */
+  stream: string;
+}
+
+export type SyncGameDataResponse = SyncedGameData;
+
 export interface TakeDownGameRequest {
   /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
@@ -1527,6 +1559,14 @@ const StartDeviceAuthorizationOperation: Operation = {
 const SubmitScoreOperation: Operation = {
   method: "POST",
   route: "/games/{gameId}/scores",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "413": true, "422": true, "429": true, "500": true, "502": true },
+};
+
+const SyncGameDataOperation: Operation = {
+  method: "POST",
+  route: "/games/{gameId}/sync",
   body: "flat",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "413": true, "422": true, "429": true, "500": true, "502": true },

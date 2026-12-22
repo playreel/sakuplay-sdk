@@ -171,11 +171,67 @@ function parseJson(text: string): unknown {
   }
 }
 
+export interface SyncOptions {
+  stream: string | undefined;
+  base: string | undefined;
+  seq: string | undefined;
+  stats: string | undefined;
+}
+
+function parseSteps(raw: string | undefined): Record<string, number> | undefined {
+  if (raw === undefined) return undefined;
+  let steps: unknown;
+  try {
+    steps = JSON.parse(raw);
+  } catch {
+    steps = undefined;
+  }
+  if (
+    typeof steps !== 'object' ||
+    steps === null ||
+    Array.isArray(steps) ||
+    !Object.values(steps).every((by) => Number.isSafeInteger(by) && by > 0)
+  ) {
+    throw usage('Pass --stats as a JSON object of whole steps above 0, like {"coins":3}.');
+  }
+  return steps as Record<string, number>;
+}
+
+async function syncCommand(
+  io: Io,
+  options: GlobalOptions,
+  gameId: string,
+  save: SaveOptions,
+  { stream, base, seq, stats }: SyncOptions,
+): Promise<unknown> {
+  if (!stream) throw usage('Name the installation: games data sync <gameId> --stream <uuid>.');
+  const sequence = parseWhole(seq, '--seq');
+  const steps = parseSteps(stats);
+  const hasSave = save.data !== undefined || save.dataFile !== undefined;
+  if (sequence === undefined && (hasSave || steps)) {
+    throw usage('Number the batch with --seq <n> to send a Save or --stats.');
+  }
+  const data = hasSave ? { data: parseJson(await saveText(io, save)) } : undefined;
+  const batch =
+    sequence === undefined
+      ? undefined
+      : { seq: sequence, ...(data ? { save: data } : {}), ...(steps ? { stats: steps } : {}) };
+  return asPlayer(io, options, (client) =>
+    client.syncGameData({
+      gameId,
+      stream,
+      base: parseWhole(base, '--base') ?? 0,
+      ...(batch ? { batch } : {}),
+    }),
+  );
+}
+
 export async function dataCommand(
   io: Io,
   options: GlobalOptions,
   args: readonly string[],
   save: SaveOptions,
+  sync: SyncOptions,
 ): Promise<unknown> {
   const [action, gameId, ...extra] = args;
   if (!gameId || extra.length > 0)
@@ -185,6 +241,7 @@ export async function dataCommand(
     const data = parseJson(await saveText(io, save));
     return asPlayer(io, options, (client) => client.writeSave({ gameId, data }));
   }
+  if (action === 'sync') return syncCommand(io, options, gameId, save, sync);
   throw usage('Unknown games data command. Run sakuplay --help.');
 }
 
