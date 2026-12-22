@@ -47,7 +47,10 @@ export function listFeed(
   );
 }
 
-const catalogSorts = new Set(['popular', 'new']);
+const catalogSorts = ['popular', 'today', 'week', 'rising', 'new'] as const;
+type CatalogSort = (typeof catalogSorts)[number];
+const isCatalogSort = (value: string): value is CatalogSort =>
+  catalogSorts.some((sort) => sort === value);
 
 export function searchCatalog(
   io: Io,
@@ -61,8 +64,8 @@ export function searchCatalog(
   },
 ): Promise<unknown> {
   const { query, genre, sort, cursor } = request;
-  if (sort !== undefined && !catalogSorts.has(sort)) {
-    throw new CliRefusal('usage', 'Pass --sort popular or --sort new.', 2);
+  if (sort !== undefined && !isCatalogSort(sort)) {
+    throw new CliRefusal('usage', `Pass --sort with one of: ${catalogSorts.join(', ')}.`, 2);
   }
   const limit = parseLimit(request.limit);
   const words = query.trim();
@@ -70,7 +73,7 @@ export function searchCatalog(
     client.searchGames({
       ...(words === '' ? {} : { q: words }),
       ...(genre === undefined ? {} : { genre }),
-      ...(sort === undefined ? {} : { sort: sort as 'popular' | 'new' }),
+      ...(sort === undefined ? {} : { sort }),
       ...(limit === undefined ? {} : { limit }),
       ...(cursor === undefined ? {} : { cursor }),
     }),
