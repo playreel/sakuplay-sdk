@@ -419,10 +419,11 @@ export interface Client {
    * For Hosts that keep Game Data on the device. Send the account revision the
    * device last knew and, optionally, one batch: the newest Save and summed
    * Stats steps, numbered 1, 2, 3 within the stream of this installation. A
-   * batch is applied once: sending the same sequence again answers `duplicate`,
-   * and a skipped sequence is refused with `sync_gap`. The last Save the
-   * account accepts wins. The answer carries what changed in the account after
-   * `base`.
+   * batch takes its sequence once: sending the same sequence again answers
+   * `duplicate`, and a skipped sequence is refused with `sync_gap`. Within a
+   * batch the account stores what the Manifest accepts and lists the rest under
+   * `refused`. The last Save the account accepts wins. The answer carries what
+   * changed in the account after `base`.
    */
   syncGameData(request: SyncGameDataRequest, options?: RequestOptions): Promise<SyncGameDataResponse>;
   /**

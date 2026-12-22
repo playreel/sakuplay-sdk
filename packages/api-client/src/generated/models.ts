@@ -857,6 +857,8 @@ export interface Refusal {
   resetAt?: string;
 }
 
+export type RefusedPart = Refusal & { key?: string; part: "save" | "stats" };
+
 export interface RemovedComment {
   commentId: string;
   removed: true;
@@ -1020,9 +1022,10 @@ export interface StatIncremented {
 
 export interface SyncedBatch {
   /**
-   * `applied`: stored now. `duplicate`: this sequence was stored before;
-   * nothing changed. `refused`: nothing was stored and the stream stays where
-   * it was; `refusal` says why.
+   * `applied`: the batch took its sequence now, and everything the Manifest
+   * accepts in it is stored. `duplicate`: this sequence was taken before;
+   * nothing changed. `refused`: the sequence was not taken and nothing was
+   * stored; `refusal` says why (`sync_gap`, `sync_stream_limit`).
    */
   outcome: "applied" | "duplicate" | "refused";
   /**
@@ -1031,6 +1034,12 @@ export interface SyncedBatch {
    */
   overwrote?: boolean;
   refusal?: Refusal;
+  /**
+   * With `applied`: what the Manifest refused and the account did not store,
+   * such as a Save over its schema or an undeclared counter. Do not send these
+   * again; the account values in this answer are what holds.
+   */
+  refused?: RefusedPart[];
 }
 
 export interface SyncedGameData {

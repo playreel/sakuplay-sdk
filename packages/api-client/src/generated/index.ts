@@ -186,6 +186,7 @@ export type {
   RecordedPlay,
   ReelLike,
   Refusal,
+  RefusedPart,
   RemovedComment,
   Report,
   ReportReason,
