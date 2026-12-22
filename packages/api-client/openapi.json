@@ -2316,6 +2316,118 @@
           "avatarUrl"
         ]
       },
+      "Collections": {
+        "type": "object",
+        "properties": {
+          "collections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Collection"
+            }
+          }
+        },
+        "required": [
+          "collections"
+        ]
+      },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+            "example": "editors-picks"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedReel"
+            },
+            "description": "The listed Games in the admin's order, at most 24; Games no longer listed are left out."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "games"
+        ]
+      },
+      "StoredCollection": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CollectionBody"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+                "example": "editors-picks"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        ]
+      },
+      "CollectionBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300,
+            "default": null
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 0,
+            "description": "Lower comes first; ties by id."
+          },
+          "published": {
+            "type": "boolean",
+            "default": true,
+            "description": "false keeps it as a draft that listCollections does not show."
+          },
+          "gameIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$"
+            },
+            "maxItems": 24,
+            "description": "The Games in order; repeats are dropped."
+          }
+        },
+        "required": [
+          "title",
+          "gameIds"
+        ]
+      },
       "ActionResults": {
         "type": "object",
         "properties": {
@@ -10097,6 +10209,277 @@
           },
           "403": {
             "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections": {
+      "get": {
+        "operationId": "listCollections",
+        "tags": [
+          "feed"
+        ],
+        "summary": "The published editor collections, in order",
+        "description": "Public. At most 12 collections; one whose Games are all unlisted is left out.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The published collections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collections"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/collections/{collectionId}": {
+      "put": {
+        "operationId": "putCollection",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admins only: create or replace an editor collection",
+        "description": "Replaces the title, description, order, published state and Games at once.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+              "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+              "example": "editors-picks"
+            },
+            "required": true,
+            "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+            "name": "collectionId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The collection as stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the id or body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or admin_only: only admins may run this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unknown_games: some gameIds name no Game; the message lists them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCollection",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admins only: delete an editor collection",
+        "description": "The Games stay; only the collection goes.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+              "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+              "example": "editors-picks"
+            },
+            "required": true,
+            "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+            "name": "collectionId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "collectionId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                      "description": "Chosen by the admin: 1-40 lowercase letters, digits and dashes.",
+                      "example": "editors-picks"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "collectionId",
+                    "deleted"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the id is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or admin_only: only admins may run this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such collection.",
             "content": {
               "application/json": {
                 "schema": {

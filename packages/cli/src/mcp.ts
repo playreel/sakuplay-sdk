@@ -175,6 +175,12 @@ export const mcpTools: readonly Tool[] = [
     ],
   },
   {
+    name: 'collections_list',
+    description: 'The published editor collections, in order, with their listed Games.',
+    fields: {},
+    argv: () => ['collections'],
+  },
+  {
     name: 'games_bookmark',
     description: 'Save a listed Game for the signed-in Player to come back to.',
     fields: { gameId },

@@ -119,6 +119,12 @@ Commands:
                          dismiss-comment)
   admin dismiss-comment <reportId>
                          Admins only: close a comment report and keep the comment
+  admin collection-set <collectionId> --title <text> [--description <text>]
+         [--position <n>] [--draft] --games <gameId,gameId,...>
+                         Admins only: create or replace an editor collection (at most 24
+                         Games, in order; lower --position comes first; --draft hides it)
+  admin collection-remove <collectionId>
+                         Admins only: delete an editor collection
                          Admin commands are idempotent and repeat until every file and video
                          has moved
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
@@ -144,6 +150,8 @@ Commands:
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre
                          keeps only Games of that genre (no sign-in needed)
+  collections            Print the published editor collections with their Games (no sign-in
+                         needed)
   genres                 List every Genre a Game can declare with its count of listed Games
                          (no sign-in needed)
   reels download <reelId> video|poster --out <file>

@@ -13,6 +13,8 @@ import type {
   Ban,
   Block,
   CatalogPage,
+  CollectionBody,
+  Collections,
   Comment,
   CommentPage,
   CommentReport,
@@ -56,6 +58,7 @@ import type {
   ScoreSubmitted,
   Session,
   StatIncremented,
+  StoredCollection,
   SyncedGameData,
   Takedown,
   Unban,
@@ -126,6 +129,12 @@ export interface Client {
    * Idempotent.
    */
   deleteAvatar(request?: DeleteAvatarRequest, options?: RequestOptions): Promise<DeleteAvatarResponse>;
+  /**
+   * Admins only: delete an editor collection
+   *
+   * The Games stay; only the collection goes.
+   */
+  deleteCollection(request: DeleteCollectionRequest, options?: RequestOptions): Promise<DeleteCollectionResponse>;
   /**
    * Delete the signed-in Player account
    */
@@ -235,6 +244,13 @@ export interface Client {
    * about a minute.
    */
   likeReel(request: LikeReelRequest, options?: RequestOptions): Promise<LikeReelResponse>;
+  /**
+   * The published editor collections, in order
+   *
+   * Public. At most 12 collections; one whose Games are all unlisted is left
+   * out.
+   */
+  listCollections(request?: ListCollectionsRequest, options?: RequestOptions): Promise<ListCollectionsResponse>;
   /**
    * Admins only: open comment reports, oldest first
    *
@@ -359,6 +375,12 @@ export interface Client {
    * so a Host that lost the response sends the same batch again.
    */
   pushActions(request: PushActionsRequest, options?: RequestOptions): Promise<PushActionsResponse>;
+  /**
+   * Admins only: create or replace an editor collection
+   *
+   * Replaces the title, description, order, published state and Games at once.
+   */
+  putCollection(request: PutCollectionRequest, options?: RequestOptions): Promise<PutCollectionResponse>;
   /**
    * Record a Play Session started from a Reel, or mark it a Qualified Play
    *
@@ -533,6 +555,7 @@ export function bind(transport: Transport): Client {
     createGuest: (request, options) => transport.send(CreateGuestOperation, request, options),
     createPlayReel: (request, options) => transport.send(CreatePlayReelOperation, request, options),
     deleteAvatar: (request, options) => transport.send(DeleteAvatarOperation, request, options),
+    deleteCollection: (request, options) => transport.send(DeleteCollectionOperation, request, options),
     deleteMe: (request, options) => transport.send(DeleteMeOperation, request, options),
     dismissCommentReport: (request, options) => transport.send(DismissCommentReportOperation, request, options),
     dismissReport: (request, options) => transport.send(DismissReportOperation, request, options),
@@ -550,6 +573,7 @@ export function bind(transport: Transport): Client {
     incrementStat: (request, options) => transport.send(IncrementStatOperation, request, options),
     launchGame: (request, options) => transport.send(LaunchGameOperation, request, options),
     likeReel: (request, options) => transport.send(LikeReelOperation, request, options),
+    listCollections: (request, options) => transport.send(ListCollectionsOperation, request, options),
     listCommentReports: (request, options) => transport.send(ListCommentReportsOperation, request, options),
     listComments: (request, options) => transport.send(ListCommentsOperation, request, options),
     listFollowingGames: (request, options) => transport.send(ListFollowingGamesOperation, request, options),
@@ -568,6 +592,7 @@ export function bind(transport: Transport): Client {
     publishPlayReel: (request, options) => transport.send(PublishPlayReelOperation, request, options),
     purgeGame: (request, options) => transport.send(PurgeGameOperation, request, options),
     pushActions: (request, options) => transport.send(PushActionsOperation, request, options),
+    putCollection: (request, options) => transport.send(PutCollectionOperation, request, options),
     recordPlay: (request, options) => transport.send(RecordPlayOperation, request, options),
     refreshSession: (request, options) => transport.send(RefreshSessionOperation, request, options),
     removeComment: (request, options) => transport.send(RemoveCommentOperation, request, options),
@@ -659,6 +684,21 @@ export type CreatePlayReelResponse = PlayReelDraft;
 export interface DeleteAvatarRequest {}
 
 export type DeleteAvatarResponse = Player;
+
+export interface DeleteCollectionRequest {
+  /**
+   * Chosen by the admin: 1-40 lowercase letters, digits and dashes.
+   */
+  collectionId: string;
+}
+
+export interface DeleteCollectionResponse {
+  /**
+   * Chosen by the admin: 1-40 lowercase letters, digits and dashes.
+   */
+  collectionId: string;
+  deleted: true;
+}
 
 export interface DeleteMeRequest {
   confirmation: "delete";
@@ -875,6 +915,10 @@ export interface LikeReelRequest {
 
 export type LikeReelResponse = ReelLike;
 
+export interface ListCollectionsRequest {}
+
+export type ListCollectionsResponse = Collections;
+
 export interface ListCommentReportsRequest {}
 
 export type ListCommentReportsResponse = OpenCommentReports;
@@ -1034,6 +1078,15 @@ export interface PushActionsRequest {
 }
 
 export type PushActionsResponse = ActionResults;
+
+export type PutCollectionRequest = {
+  /**
+   * Chosen by the admin: 1-40 lowercase letters, digits and dashes.
+   */
+  collectionId: string;
+} & CollectionBody;
+
+export type PutCollectionResponse = StoredCollection;
 
 export interface RecordPlayRequest {
   playId: string;
@@ -1331,6 +1384,13 @@ const DeleteAvatarOperation: Operation = {
   errors: { "401": true, "403": true, "500": true, "502": true },
 };
 
+const DeleteCollectionOperation: Operation = {
+  method: "DELETE",
+  route: "/admin/collections/{collectionId}",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
 const DeleteMeOperation: Operation = {
   method: "DELETE",
   route: "/me",
@@ -1454,6 +1514,13 @@ const LikeReelOperation: Operation = {
   route: "/reels/{reelId}/like",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const ListCollectionsOperation: Operation = {
+  method: "GET",
+  route: "/collections",
+  response: null,
+  errors: { "500": true, "502": true },
 };
 
 const ListCommentReportsOperation: Operation = {
@@ -1590,6 +1657,14 @@ const PushActionsOperation: Operation = {
   body: "flat",
   response: null,
   errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
+const PutCollectionOperation: Operation = {
+  method: "PUT",
+  route: "/admin/collections/{collectionId}",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "422": true, "500": true, "502": true },
 };
 
 const RecordPlayOperation: Operation = {
