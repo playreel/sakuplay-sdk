@@ -59,6 +59,14 @@ export interface DeviceSaves {
   write(gameId: string, json: string): Promise<void>;
 }
 
+export interface LocalGameData {
+  loadSave(): Promise<SaveLoaded>;
+  save(json: string, bytes: number): Promise<SaveStored>;
+  readStats(): Promise<Record<string, number>>;
+  increment(key: string, by: number): Promise<StatIncremented>;
+  flush(): Promise<void>;
+}
+
 export interface DescribedError {
   code: string;
   message: string;
@@ -70,6 +78,7 @@ export interface GameBridgeConfig {
   signedIn(): boolean;
   api: GameDataApi;
   device: DeviceSaves;
+  local?(): LocalGameData | undefined | Promise<LocalGameData | undefined>;
   now(): Date;
   describeError(error: unknown): DescribedError;
   ready?(): void;
@@ -143,10 +152,24 @@ export function createGameBridge(config: GameBridgeConfig): GameBridge {
     deferredFailed: (error) => config.deferredFailed?.(config.describeError(error)),
   });
 
-  function flush(): Promise<void> {
-    return writes.flush().catch((error: unknown) => {
-      config.deferredFailed?.(config.describeError(error));
-    });
+  async function local(): Promise<LocalGameData | undefined> {
+    try {
+      return await config.local?.();
+    } catch {
+      return undefined;
+    }
+  }
+
+  async function flush(): Promise<void> {
+    const results = await Promise.allSettled([
+      writes.flush(),
+      local().then((kept) => kept?.flush()),
+    ]);
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        config.deferredFailed?.(config.describeError(result.reason));
+      }
+    }
   }
 
   async function identified(): Promise<boolean> {
@@ -170,7 +193,8 @@ export function createGameBridge(config: GameBridgeConfig): GameBridge {
     if (!config.signedIn()) return deviceSave();
     const queued = writes.pendingSave();
     if (queued) return queued;
-    const loaded = await config.api.loadSave({ gameId });
+    const kept = config.data.save?.schema ? await local() : undefined;
+    const loaded = kept ? await kept.loadSave() : await config.api.loadSave({ gameId });
     if (loaded.data !== undefined && loaded.data !== null) return { data: loaded.data };
     return config.becomeGuest ? deviceSave() : { data: null };
   }
@@ -180,7 +204,10 @@ export function createGameBridge(config: GameBridgeConfig): GameBridge {
     if (!checked.ok) throw new Refused(checked.refusal.code, checked.refusal.message);
     if (await identified()) {
       if (!config.data.save?.schema) return config.api.writeSave({ gameId, data });
-      return writes.save(data, checked.value.bytes);
+      const kept = await local();
+      return kept
+        ? kept.save(checked.value.json, checked.value.bytes)
+        : writes.save(data, checked.value.bytes);
     }
     await config.device.write(gameId, checked.value.json);
     return { bytes: checked.value.bytes, savedAt: config.now().toISOString() };
@@ -251,11 +278,12 @@ export function createGameBridge(config: GameBridgeConfig): GameBridge {
         return writeSave(request.params.data);
       case 'stats.get':
       case 'stats.increment':
-        return identified().then((known): Promise<unknown> => {
+        return identified().then(async (known): Promise<unknown> => {
           if (!known) throw new Refused('not_signed_in', signInToCount);
+          const stats = (await local()) ?? writes;
           return request.type === 'stats.get'
-            ? writes.readStats().then((stats) => ({ stats }))
-            : writes.increment(request.params.key, request.params.by);
+            ? stats.readStats().then((read) => ({ stats: read }))
+            : stats.increment(request.params.key, request.params.by);
         });
       default:
         return unknownRequest(request);

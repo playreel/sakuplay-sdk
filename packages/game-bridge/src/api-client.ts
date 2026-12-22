@@ -1,7 +1,13 @@
 import type { Client, GameLaunch } from '@sakuplay/api-client';
 import type { HostLayout } from '@sakuplay/game-protocol';
 import { refusalOf } from '@sakuplay/api-client';
-import type { DescribedError, DeviceSaves, GameBridge, GameDataApi } from './index.js';
+import type {
+  DescribedError,
+  DeviceSaves,
+  GameBridge,
+  GameDataApi,
+  LocalGameData,
+} from './index.js';
 import { createGameBridge } from './index.js';
 
 export function describeApiError(error: unknown): DescribedError {
@@ -28,6 +34,7 @@ export function clientGameDataApi(client: Client): GameDataApi {
 export interface HostBridgeDeps {
   client: Client;
   device: DeviceSaves;
+  local?(): LocalGameData | undefined | Promise<LocalGameData | undefined>;
   signedIn(): boolean;
   becomeGuest?(): Promise<unknown>;
   signIn?(): Promise<boolean>;
@@ -47,6 +54,7 @@ export function hostBridge(launch: GameLaunch, deps: HostBridgeDeps): GameBridge
     ...(deps.signIn ? { signIn: deps.signIn } : {}),
     api: clientGameDataApi(deps.client),
     device: deps.device,
+    ...(deps.local ? { local: deps.local } : {}),
     now: deps.now,
     describeError: describeApiError,
     ready: () => deps.ready?.(),

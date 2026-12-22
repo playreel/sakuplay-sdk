@@ -2091,11 +2091,18 @@
               "duplicate",
               "refused"
             ],
-            "description": "`applied`: stored now. `duplicate`: this sequence was stored before; nothing changed. `refused`: nothing was stored and the stream stays where it was; `refusal` says why."
+            "description": "`applied`: the batch took its sequence now, and everything the Manifest accepts in it is stored. `duplicate`: this sequence was taken before; nothing changed. `refused`: the sequence was not taken and nothing was stored; `refusal` says why (`sync_gap`, `sync_stream_limit`)."
           },
           "overwrote": {
             "type": "boolean",
             "description": "With `applied`: the Save replaced an account Save newer than the `base` this device knew."
+          },
+          "refused": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefusedPart"
+            },
+            "description": "With `applied`: what the Manifest refused and the account did not store, such as a Save over its schema or an undeclared counter. Do not send these again; the account values in this answer are what holds."
           },
           "refusal": {
             "$ref": "#/components/schemas/Refusal"
@@ -2103,6 +2110,32 @@
         },
         "required": [
           "outcome"
+        ]
+      },
+      "RefusedPart": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Refusal"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "part": {
+                "type": "string",
+                "enum": [
+                  "save",
+                  "stats"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "description": "With `stats`: the counter."
+              }
+            },
+            "required": [
+              "part"
+            ]
+          }
         ]
       },
       "GuestMerged": {
@@ -8564,7 +8597,7 @@
           "gameData"
         ],
         "summary": "Exchange one device's Game Data changes with the signed-in Player's account",
-        "description": "For Hosts that keep Game Data on the device. Send the account revision the device last knew and, optionally, one batch: the newest Save and summed Stats steps, numbered 1, 2, 3 within the stream of this installation. A batch is applied once: sending the same sequence again answers `duplicate`, and a skipped sequence is refused with `sync_gap`. The last Save the account accepts wins. The answer carries what changed in the account after `base`.",
+        "description": "For Hosts that keep Game Data on the device. Send the account revision the device last knew and, optionally, one batch: the newest Save and summed Stats steps, numbered 1, 2, 3 within the stream of this installation. A batch takes its sequence once: sending the same sequence again answers `duplicate`, and a skipped sequence is refused with `sync_gap`. Within a batch the account stores what the Manifest accepts and lists the rest under `refused`. The last Save the account accepts wins. The answer carries what changed in the account after `base`.",
         "security": [
           {
             "bearer": []

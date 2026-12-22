@@ -303,7 +303,7 @@ export const mcpTools: readonly Tool[] = [
   {
     name: 'games_data_sync',
     description:
-      "Exchange one device's Game Data changes with the signed-in Player's account. A numbered batch is stored once, and the last Save the account accepts wins.",
+      "Exchange one device's Game Data changes with the signed-in Player's account. A numbered batch takes its sequence once, parts the Manifest refuses come back under batch.refused, and the last Save the account accepts wins.",
     fields: {
       gameId,
       stream: text('A UUID naming this installation.'),

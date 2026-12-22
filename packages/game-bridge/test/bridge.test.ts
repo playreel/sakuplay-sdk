@@ -886,3 +886,74 @@ describe('the Host bridge, writing behind', () => {
     expect(await host.request('stats.get')).toMatchObject({ result: { stats: { coins: 6 } } });
   });
 });
+
+function deviceKept() {
+  const calls: string[] = [];
+  let save: unknown = { best: 2 };
+  const stats: Record<string, number> = { coins: 1 };
+  const local = {
+    loadSave: async () => {
+      calls.push('loadSave');
+      return { data: save };
+    },
+    save: async (json: string, bytes: number) => {
+      calls.push(`save ${json}`);
+      save = JSON.parse(json) as unknown;
+      return { bytes, savedAt };
+    },
+    readStats: async () => ({ ...stats }),
+    increment: async (key: string, by: number) => {
+      stats[key] = (stats[key] ?? 0) + by;
+      return { key, value: stats[key] };
+    },
+    flush: async () => {
+      calls.push('flush');
+    },
+  };
+  return { calls, local };
+}
+
+describe('the Host bridge, with Game Data kept on the device', () => {
+  it('answers Save and Stats from the device store and never calls the API for them', async () => {
+    const { calls, local } = deviceKept();
+    const host = setup({ local: () => local });
+    host.signIn();
+    expect(await host.request('data.load')).toMatchObject({ result: { data: { best: 2 } } });
+    expect(await host.request('data.save', { data: { best: 5 } })).toMatchObject({
+      result: { bytes: 10 },
+    });
+    expect(await host.request('data.load')).toMatchObject({ result: { data: { best: 5 } } });
+    expect(await host.request('stats.increment', { key: 'coins', by: 2 })).toMatchObject({
+      result: { key: 'coins', value: 3 },
+    });
+    expect(await host.request('stats.get')).toMatchObject({ result: { stats: { coins: 3 } } });
+    expect(calls).toEqual(['loadSave', 'save {"best":5}', 'loadSave']);
+    expect(host.calls).toEqual([]);
+  });
+
+  it('checks a Save against the Manifest before the device store sees it', async () => {
+    const { calls, local } = deviceKept();
+    const host = setup({ local: () => local });
+    host.signIn();
+    expect(await host.request('data.save', { data: 'x'.repeat(40) })).toMatchObject({
+      error: { code: 'save_too_large' },
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it('syncs the device store on flush and before a Round ends', async () => {
+    const { calls, local } = deviceKept();
+    const host = setup({ local: async () => local });
+    host.signIn();
+    await host.bridge.flush();
+    await host.request('round.end', { score: 4 });
+    expect(calls).toEqual(['flush', 'flush']);
+  });
+
+  it('uses the API as before when the Host has no store for this Player', async () => {
+    const host = setup({ local: async () => undefined });
+    host.signIn();
+    expect(await host.request('data.load')).toMatchObject({ result: { data: { best: 9 } } });
+    expect(host.calls).toEqual(['loadSave']);
+  });
+});
