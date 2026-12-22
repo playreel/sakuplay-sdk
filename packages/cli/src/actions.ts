@@ -45,7 +45,7 @@ function parseActions(text: string): PlayerAction[] {
   if (!Array.isArray(actions) || actions.length === 0 || actions.length > actionBatchLimit) {
     throw new CliRefusal(
       'usage',
-      `Pass 1 to ${actionBatchLimit} actions as a JSON array of { id, kind, target, want } or { id, kind, target, body }.`,
+      `Pass 1 to ${actionBatchLimit} actions as a JSON array of { id, kind, target } with want, body, reason or reel as the kind needs.`,
       usageExitCode,
     );
   }

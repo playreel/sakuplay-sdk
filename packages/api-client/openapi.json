@@ -2270,11 +2270,11 @@
               "applied",
               "refused"
             ],
-            "description": "applied: the account now holds the wanted state or the comment. refused: it never will; do not retry."
+            "description": "applied: the account now holds the wanted state, the comment, the report or the Play. refused: it never will; do not retry."
           },
           "code": {
             "type": "string",
-            "description": "Why a refused action was refused: not_found, invalid_action, or for comment.post rate_limited (the daily comment limit)."
+            "description": "Why a refused action was refused: not_found, invalid_action, guest_not_allowed (a guest sent a kind that needs a signed-in Player), or for comment.post rate_limited (the daily comment limit)."
           },
           "likeCount": {
             "type": "integer",
@@ -2299,25 +2299,45 @@
             "enum": [
               "reel.like",
               "game.bookmark",
-              "comment.post"
+              "comment.post",
+              "reel.report",
+              "player.block",
+              "play.record"
             ],
-            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved; comment.post adds one comment to a Game."
+            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved; comment.post adds one comment to a Game; reel.report reports a Reel once; player.block sets whether a Creator is blocked; play.record records a Play or marks it qualified. A guest may send the last three."
           },
           "target": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64,
-            "description": "A reelId for reel.like, a gameId for game.bookmark and comment.post."
+            "description": "A reelId for reel.like and reel.report, a gameId for game.bookmark and comment.post, a playerId for player.block, the playId for play.record."
           },
           "want": {
             "type": "boolean",
-            "description": "For reel.like and game.bookmark: the state the Player wants, not a toggle, so sending it again changes nothing."
+            "description": "For reel.like, game.bookmark and player.block: the state the Player wants, not a toggle, so sending it again changes nothing. For play.record: whether the Play is qualified; a qualified Play stays qualified."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "sexual",
+              "violent",
+              "hateful",
+              "illegal",
+              "other"
+            ],
+            "description": "For reel.report: why. One report per Player per Reel; a second one changes nothing."
+          },
+          "reel": {
+            "type": "string",
+            "format": "uuid",
+            "description": "For play.record: the Reel the Play started from."
           },
           "body": {
             "type": "string",
             "minLength": 1,
             "maxLength": 500,
-            "description": "For comment.post: 1 to 500 characters. A comment already posted under this id is not posted again."
+            "description": "For comment.post: 1 to 500 characters. A comment already posted under this id is not posted again. For reel.report: an optional note for the admin."
           }
         },
         "required": [
@@ -9621,7 +9641,7 @@
           "me"
         ],
         "summary": "Deliver actions a Player took while the account was out of reach",
-        "description": "Signed-in Players only. At most 50 actions, applied in order, each on its own: one refusal does not stop the rest. Every action states the wanted end state, so a Host that lost the response sends the same batch again.",
+        "description": "Signed-in Players, and guests for reel.report, player.block and play.record. At most 50 actions, applied in order, each on its own: one refusal does not stop the rest. Every action states the wanted end state, so a Host that lost the response sends the same batch again.",
         "security": [
           {
             "bearer": []
@@ -9682,7 +9702,7 @@
             }
           },
           "403": {
-            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "description": "account_banned: an admin banned this account.",
             "content": {
               "application/json": {
                 "schema": {
