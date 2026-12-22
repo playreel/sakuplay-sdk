@@ -12,6 +12,9 @@ import type {
   Ban,
   Block,
   CatalogPage,
+  Comment,
+  CommentPage,
+  CommentReport,
   CreatedApiKey,
   CreatedGuest,
   CreatorProfile,
@@ -30,6 +33,7 @@ import type {
   LikedReels,
   MyBlocks,
   MyGames,
+  OpenCommentReports,
   OpenReports,
   PlayReelDraft,
   Player,
@@ -38,6 +42,7 @@ import type {
   Purge,
   RecordedPlay,
   ReelLike,
+  RemovedComment,
   Report,
   ReportReason,
   Restored,
@@ -112,6 +117,12 @@ export interface Client {
    * Delete the signed-in Player account
    */
   deleteMe(request: DeleteMeRequest, options?: RequestOptions): Promise<DeleteMeResponse>;
+  /**
+   * Admins only: close a comment report and keep the comment
+   *
+   * Idempotent.
+   */
+  dismissCommentReport(request: DismissCommentReportRequest, options?: RequestOptions): Promise<DismissCommentReportResponse>;
   /**
    * Admins only: close a report without taking anything down
    *
@@ -205,6 +216,20 @@ export interface Client {
    */
   likeReel(request: LikeReelRequest, options?: RequestOptions): Promise<LikeReelResponse>;
   /**
+   * Admins only: open comment reports, oldest first
+   *
+   * At most 100. A report leaves this list once it is dismissed or its comment
+   * is removed (removeComment).
+   */
+  listCommentReports(request?: ListCommentReportsRequest, options?: RequestOptions): Promise<ListCommentReportsResponse>;
+  /**
+   * A Game's comments, newest first
+   *
+   * Public. 30 per page; pass nextCursor as cursor for the next page. Removed
+   * comments and comments by banned or deleted accounts are left out.
+   */
+  listComments(request: ListCommentsRequest, options?: RequestOptions): Promise<ListCommentsResponse>;
+  /**
    * Every Genre with its count of listed Games
    *
    * Public. Every Genre a Manifest may declare (arcade, puzzle, action, casual,
@@ -258,6 +283,13 @@ export interface Client {
    */
   pollDeviceAuthorization(request: PollDeviceAuthorizationRequest, options?: RequestOptions): Promise<PollDeviceAuthorizationResponse>;
   /**
+   * Comment on a Game
+   *
+   * Signed-in Players only, not guests. At most 30 comments per Player in any
+   * 24 hours.
+   */
+  postComment(request: PostCommentRequest, options?: RequestOptions): Promise<PostCommentResponse>;
+  /**
    * Run Static Review and the video checks, then publish the Game
    *
    * Idempotent: publishing a published Game returns it again. Retry while the
@@ -291,6 +323,20 @@ export interface Client {
    * Exchange a refresh token for a new session
    */
   refreshSession(request: RefreshSessionRequest, options?: RequestOptions): Promise<RefreshSessionResponse>;
+  /**
+   * Remove a comment
+   *
+   * Its author, the Game's Creator or an admin. Idempotent: removing a removed
+   * comment answers 200 to them.
+   */
+  removeComment(request: RemoveCommentRequest, options?: RequestOptions): Promise<RemoveCommentResponse>;
+  /**
+   * Report a comment to the admins
+   *
+   * Any signed-in Player or guest. One report per Player per comment: reporting
+   * again returns the first report unchanged.
+   */
+  reportComment(request: ReportCommentRequest, options?: RequestOptions): Promise<ReportCommentResponse>;
   /**
    * Report a Reel (and its Game) to the admins
    *
@@ -410,6 +456,7 @@ export function bind(transport: Transport): Client {
     createPlayReel: (request, options) => transport.send(CreatePlayReelOperation, request, options),
     deleteAvatar: (request, options) => transport.send(DeleteAvatarOperation, request, options),
     deleteMe: (request, options) => transport.send(DeleteMeOperation, request, options),
+    dismissCommentReport: (request, options) => transport.send(DismissCommentReportOperation, request, options),
     dismissReport: (request, options) => transport.send(DismissReportOperation, request, options),
     endRound: (request, options) => transport.send(EndRoundOperation, request, options),
     exchangeAuthorizationCode: (request, options) => transport.send(ExchangeAuthorizationCodeOperation, request, options),
@@ -424,6 +471,8 @@ export function bind(transport: Transport): Client {
     incrementStat: (request, options) => transport.send(IncrementStatOperation, request, options),
     launchGame: (request, options) => transport.send(LaunchGameOperation, request, options),
     likeReel: (request, options) => transport.send(LikeReelOperation, request, options),
+    listCommentReports: (request, options) => transport.send(ListCommentReportsOperation, request, options),
+    listComments: (request, options) => transport.send(ListCommentsOperation, request, options),
     listGenres: (request, options) => transport.send(ListGenresOperation, request, options),
     listMyBlocks: (request, options) => transport.send(ListMyBlocksOperation, request, options),
     listMyGames: (request, options) => transport.send(ListMyGamesOperation, request, options),
@@ -432,11 +481,14 @@ export function bind(transport: Transport): Client {
     loadSave: (request, options) => transport.send(LoadSaveOperation, request, options),
     mergeGuest: (request, options) => transport.send(MergeGuestOperation, request, options),
     pollDeviceAuthorization: (request, options) => transport.send(PollDeviceAuthorizationOperation, request, options),
+    postComment: (request, options) => transport.send(PostCommentOperation, request, options),
     publishGame: (request, options) => transport.send(PublishGameOperation, request, options),
     publishPlayReel: (request, options) => transport.send(PublishPlayReelOperation, request, options),
     purgeGame: (request, options) => transport.send(PurgeGameOperation, request, options),
     recordPlay: (request, options) => transport.send(RecordPlayOperation, request, options),
     refreshSession: (request, options) => transport.send(RefreshSessionOperation, request, options),
+    removeComment: (request, options) => transport.send(RemoveCommentOperation, request, options),
+    reportComment: (request, options) => transport.send(ReportCommentOperation, request, options),
     reportReel: (request, options) => transport.send(ReportReelOperation, request, options),
     restoreGame: (request, options) => transport.send(RestoreGameOperation, request, options),
     restoreReel: (request, options) => transport.send(RestoreReelOperation, request, options),
@@ -519,6 +571,18 @@ export interface DeleteMeRequest {
 
 export interface DeleteMeResponse {
   deleted: boolean;
+}
+
+export interface DismissCommentReportRequest {
+  /**
+   * The report.
+   */
+  reportId: string;
+}
+
+export interface DismissCommentReportResponse {
+  dismissed: true;
+  reportId: string;
 }
 
 export interface DismissReportRequest {
@@ -707,6 +771,23 @@ export interface LikeReelRequest {
 
 export type LikeReelResponse = ReelLike;
 
+export interface ListCommentReportsRequest {}
+
+export type ListCommentReportsResponse = OpenCommentReports;
+
+export interface ListCommentsRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * nextCursor of the last page.
+   */
+  cursor?: string;
+}
+
+export type ListCommentsResponse = CommentPage;
+
 export interface ListGenresRequest {}
 
 export type ListGenresResponse = Genres;
@@ -752,6 +833,19 @@ export interface PollDeviceAuthorizationRequest {
 }
 
 export type PollDeviceAuthorizationResponse = Session;
+
+export interface PostCommentRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * 1 to 500 characters.
+   */
+  body: string;
+}
+
+export type PostCommentResponse = Comment;
 
 export interface PublishGameRequest {
   /**
@@ -800,6 +894,26 @@ export interface RefreshSessionRequest {
 }
 
 export type RefreshSessionResponse = Session;
+
+export interface RemoveCommentRequest {
+  /**
+   * The comment.
+   */
+  commentId: string;
+}
+
+export type RemoveCommentResponse = RemovedComment;
+
+export interface ReportCommentRequest {
+  /**
+   * A shown comment.
+   */
+  commentId: string;
+  note?: string;
+  reason: "spam" | "sexual" | "violent" | "hateful" | "illegal" | "other";
+}
+
+export type ReportCommentResponse = CommentReport;
 
 export interface ReportReelRequest {
   /**
@@ -1020,6 +1134,13 @@ const DeleteMeOperation: Operation = {
   errors: { "401": true, "403": true, "500": true, "502": true },
 };
 
+const DismissCommentReportOperation: Operation = {
+  method: "POST",
+  route: "/admin/comment-reports/{reportId}/dismiss",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
 const DismissReportOperation: Operation = {
   method: "POST",
   route: "/admin/reports/{reportId}/dismiss",
@@ -1123,6 +1244,21 @@ const LikeReelOperation: Operation = {
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
 
+const ListCommentReportsOperation: Operation = {
+  method: "GET",
+  route: "/admin/comment-reports",
+  response: null,
+  errors: { "401": true, "403": true, "500": true, "502": true },
+};
+
+const ListCommentsOperation: Operation = {
+  method: "GET",
+  route: "/games/{gameId}/comments",
+  query: { cursor: "cursor" },
+  response: null,
+  errors: { "400": true, "404": true, "500": true, "502": true },
+};
+
 const ListGenresOperation: Operation = {
   method: "GET",
   route: "/genres",
@@ -1182,6 +1318,14 @@ const PollDeviceAuthorizationOperation: Operation = {
   errors: { "400": true, "500": true, "502": true },
 };
 
+const PostCommentOperation: Operation = {
+  method: "POST",
+  route: "/games/{gameId}/comments",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "429": true, "500": true, "502": true },
+};
+
 const PublishGameOperation: Operation = {
   method: "POST",
   route: "/games/{gameId}/publish",
@@ -1218,6 +1362,21 @@ const RefreshSessionOperation: Operation = {
   body: "flat",
   response: null,
   errors: { "400": true, "401": true, "500": true, "502": true },
+};
+
+const RemoveCommentOperation: Operation = {
+  method: "DELETE",
+  route: "/comments/{commentId}",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const ReportCommentOperation: Operation = {
+  method: "POST",
+  route: "/comments/{commentId}/report",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
 
 const ReportReelOperation: Operation = {

@@ -1295,6 +1295,208 @@
           }
         ]
       },
+      "CommentPage": {
+        "type": "object",
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "description": "All shown comments on the Game."
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "comments",
+          "count",
+          "nextCursor"
+        ]
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The comment."
+          },
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp."
+          },
+          "author": {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Who wrote it."
+              },
+              "displayName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "avatarUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Square JPEG; null when unset."
+              }
+            },
+            "required": [
+              "playerId",
+              "displayName",
+              "avatarUrl"
+            ]
+          },
+          "byCreator": {
+            "type": "boolean",
+            "description": "True when the Game's Creator wrote it."
+          }
+        },
+        "required": [
+          "commentId",
+          "gameId",
+          "body",
+          "createdAt",
+          "author",
+          "byCreator"
+        ]
+      },
+      "RemovedComment": {
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "removed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "commentId",
+          "removed"
+        ]
+      },
+      "CommentReport": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The report."
+          },
+          "commentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The reported comment."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "sexual",
+              "violent",
+              "hateful",
+              "illegal",
+              "other"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "reportId",
+          "commentId",
+          "reason",
+          "note",
+          "createdAt"
+        ]
+      },
+      "OpenCommentReports": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenCommentReport"
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ]
+      },
+      "OpenCommentReport": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CommentReport"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "string",
+                "pattern": "^[a-z2-7]{10,12}$",
+                "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+                "example": "k3v7q2mxabpd"
+              },
+              "authorId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Who wrote the comment."
+              },
+              "reporterId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Who reported it."
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "gameId",
+              "authorId",
+              "reporterId",
+              "body"
+            ]
+          }
+        ]
+      },
       "Takedown": {
         "type": "object",
         "properties": {
@@ -5372,6 +5574,636 @@
           "admin"
         ],
         "summary": "Admins only: close a report without taking anything down",
+        "description": "Idempotent.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The report."
+            },
+            "required": true,
+            "description": "The report.",
+            "name": "reportId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dismissed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reportId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "dismissed": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "reportId",
+                    "dismissed"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the reportId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or admin_only: only admins may run this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{gameId}/comments": {
+      "get": {
+        "operationId": "listComments",
+        "tags": [
+          "comments"
+        ],
+        "summary": "A Game's comments, newest first",
+        "description": "Public. 30 per page; pass nextCursor as cursor for the next page. Removed comments and comments by banned or deleted accounts are left out.",
+        "security": [],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "nextCursor of the last page."
+            },
+            "required": false,
+            "description": "nextCursor of the last page.",
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of comments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId or cursor is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no listed Game with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postComment",
+        "tags": [
+          "comments"
+        ],
+        "summary": "Comment on a Game",
+        "description": "Signed-in Players only, not guests. At most 30 comments per Player in any 24 hours.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "1 to 500 characters."
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new comment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId or body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: sign in to comment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no listed Game with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: too many comments today; see resetAt and Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comments/{commentId}": {
+      "delete": {
+        "operationId": "removeComment",
+        "tags": [
+          "comments"
+        ],
+        "summary": "Remove a comment",
+        "description": "Its author, the Game's Creator or an admin. Idempotent: removing a removed comment answers 200 to them.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The comment."
+            },
+            "required": true,
+            "description": "The comment.",
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedComment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the commentId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, guest_not_allowed, or forbidden: not yours to remove.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such comment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comments/{commentId}/report": {
+      "post": {
+        "operationId": "reportComment",
+        "tags": [
+          "comments"
+        ],
+        "summary": "Report a comment to the admins",
+        "description": "Any signed-in Player or guest. One report per Player per comment: reporting again returns the first report unchanged.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "A shown comment."
+            },
+            "required": true,
+            "description": "A shown comment.",
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "spam",
+                      "sexual",
+                      "violent",
+                      "hateful",
+                      "illegal",
+                      "other"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reported.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the commentId or body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no shown comment with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/comment-reports": {
+      "get": {
+        "operationId": "listCommentReports",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admins only: open comment reports, oldest first",
+        "description": "At most 100. A report leaves this list once it is dismissed or its comment is removed (removeComment).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Open comment reports.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCommentReports"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or admin_only: only admins may run this.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/comment-reports/{reportId}/dismiss": {
+      "post": {
+        "operationId": "dismissCommentReport",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admins only: close a comment report and keep the comment",
         "description": "Idempotent.",
         "security": [
           {

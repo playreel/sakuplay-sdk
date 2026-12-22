@@ -36,6 +36,14 @@ import { portGame } from './port.js';
 import { previewGame } from './preview.js';
 import { likedReels, likeReel, recordPlay } from './reels.js';
 import { blockPlayer, dismissReport, listBlocks, listReports, reportReel } from './safety.js';
+import {
+  dismissCommentReport,
+  listCommentReports,
+  listComments,
+  postComment,
+  removeComment,
+  reportComment,
+} from './comments.js';
 import type { Io } from './io.js';
 import { CliRefusal, toCliRefusal } from './refusal.js';
 import { updateSdk } from './sdk-update.js';
@@ -140,6 +148,11 @@ Commands:
                          down with admin takedown, or close the report with admin dismiss)
   admin dismiss <reportId>
                          Admins only: close a report without taking anything down
+  admin comment-reports  Admins only: print open comment reports, oldest first (remove the
+                         comment with comments remove, or close the report with admin
+                         dismiss-comment)
+  admin dismiss-comment <reportId>
+                         Admins only: close a comment report and keep the comment
                          Admin commands are idempotent and repeat until every file and video
                          has moved
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
@@ -164,6 +177,16 @@ Commands:
   reels unlike <reelId>  Take the like back
   reels report <reelId> --reason spam|sexual|violent|hateful|illegal|other [--note <text>]
                          Report a Reel to the admins (signed-in Players and guests; once per Reel)
+  comments list <gameId> [--cursor <cursor>]
+                         Print a page of a Game's comments, newest first, with count and
+                         nextCursor (no sign-in needed)
+  comments post <gameId> --body <text>
+                         Comment on a Game (signed-in Players, not guests; 1-500 characters;
+                         at most 30 in 24 hours)
+  comments remove <commentId>
+                         Remove a comment: yours, one on your Game, or any as an admin
+  comments report <commentId> --reason spam|sexual|violent|hateful|illegal|other [--note <text>]
+                         Report a comment to the admins (signed-in Players and guests; once each)
   players block <playerId>
                          Block a Creator: Hosts hide their Reels for you
   players unblock <playerId>
@@ -209,6 +232,7 @@ function parse(argv: readonly string[]) {
         'game-id': { type: 'string' },
         reason: { type: 'string' },
         note: { type: 'string' },
+        body: { type: 'string' },
         cursor: { type: 'string' },
         limit: { type: 'string' },
         genre: { type: 'string' },
@@ -352,6 +376,18 @@ function reelsCommand(io: Io, options: GlobalOptions, { values, positionals }: P
   return downloadReelFile(io, options, { reelId, file, out: values.out });
 }
 
+function commentsCommand(io: Io, options: GlobalOptions, { values, positionals }: Parsed) {
+  const [, action, target, ...extra] = positionals;
+  if (!target || extra.length > 0) throw usageRefusal('Pass exactly one id.');
+  if (action === 'list') return listComments(io, options, target, values.cursor);
+  if (action === 'post') return postComment(io, options, target, values.body);
+  if (action === 'remove') return removeComment(io, options, target);
+  if (action === 'report') {
+    return reportComment(io, options, target, { reason: values.reason, note: values.note });
+  }
+  throw usageRefusal();
+}
+
 function playersCommand(io: Io, options: GlobalOptions, positionals: readonly string[]) {
   const [, action, target, ...extra] = positionals;
   if (extra.length > 0) throw usageRefusal();
@@ -365,6 +401,12 @@ function playersCommand(io: Io, options: GlobalOptions, positionals: readonly st
 function adminCommand(io: Io, options: GlobalOptions, { values, positionals }: Parsed) {
   const [, action, target, ...extra] = positionals;
   if (action === 'reports' && target === undefined) return listReports(io, options);
+  if (action === 'comment-reports' && target === undefined) {
+    return listCommentReports(io, options);
+  }
+  if (action === 'dismiss-comment' && target && extra.length === 0) {
+    return dismissCommentReport(io, options, target);
+  }
   if (action === 'dismiss' && target && extra.length === 0) {
     return dismissReport(io, options, target);
   }
@@ -412,6 +454,7 @@ async function dispatch(io: Io, argv: readonly string[]): Promise<unknown> {
   if (positionals[0] === 'admin') return adminCommand(io, options, parsed);
   if (positionals[0] === 'reels') return reelsCommand(io, options, parsed);
   if (positionals[0] === 'players') return playersCommand(io, options, positionals);
+  if (positionals[0] === 'comments') return commentsCommand(io, options, parsed);
   if (command === 'plays record') {
     return recordPlay(io, options, {
       reel: values.reel,
