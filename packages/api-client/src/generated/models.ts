@@ -1018,6 +1018,42 @@ export interface StatIncremented {
   value: number;
 }
 
+export interface SyncedBatch {
+  /**
+   * `applied`: stored now. `duplicate`: this sequence was stored before;
+   * nothing changed. `refused`: nothing was stored and the stream stays where
+   * it was; `refusal` says why.
+   */
+  outcome: "applied" | "duplicate" | "refused";
+  /**
+   * With `applied`: the Save replaced an account Save newer than the `base`
+   * this device knew.
+   */
+  overwrote?: boolean;
+  refusal?: Refusal;
+}
+
+export interface SyncedGameData {
+  batch?: SyncedBatch;
+  /**
+   * The account revision after this call; send it as `base` next time.
+   */
+  revision: number;
+  /**
+   * The account Save, when it changed after `base` and the Manifest declares
+   * one.
+   */
+  save?: GameSave;
+  /**
+   * Every declared counter, when any changed after `base`.
+   */
+  stats?: { [key: string]: number };
+  /**
+   * The highest batch sequence accepted from this stream.
+   */
+  watermark: number;
+}
+
 export interface Takedown {
   id: string;
   kind: "game" | "reel";

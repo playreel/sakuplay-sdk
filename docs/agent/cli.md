@@ -86,6 +86,14 @@ Commands:
   games data save <gameId> --data <json> | --data-file <path|->
                          Replace the Save; the API checks it against the Manifest (save_invalid,
                          save_too_large, save_not_declared)
+  games data sync <gameId> --stream <uuid> [--base <revision>]
+                         [--seq <n> [--data <json> | --data-file <path|->] [--stats <json>]]
+                         Exchange one device's changes with the account, as a Host that keeps
+                         Game Data on the device does. --stream names the installation; --base is
+                         the revision of the last answer (default 0). With --seq, send batch n of
+                         the stream: the newest Save and/or steps to add, e.g. --stats
+                         '{"coins":3}'. A batch is stored once (duplicate), a skipped number is
+                         refused (sync_gap), and the last Save the account accepts wins
   games stats show <gameId>
                          Print the signed-in Player's counters (Manifest data.stats) for the Game
   games stats add <gameId> <key> [--by <n>]

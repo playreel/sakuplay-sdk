@@ -2044,6 +2044,67 @@
           "value"
         ]
       },
+      "SyncedGameData": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "The account revision after this call; send it as `base` next time."
+          },
+          "watermark": {
+            "type": "integer",
+            "description": "The highest batch sequence accepted from this stream."
+          },
+          "batch": {
+            "$ref": "#/components/schemas/SyncedBatch"
+          },
+          "save": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameSave"
+              },
+              {
+                "description": "The account Save, when it changed after `base` and the Manifest declares one."
+              }
+            ]
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Every declared counter, when any changed after `base`."
+          }
+        },
+        "required": [
+          "revision",
+          "watermark"
+        ]
+      },
+      "SyncedBatch": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "duplicate",
+              "refused"
+            ],
+            "description": "`applied`: stored now. `duplicate`: this sequence was stored before; nothing changed. `refused`: nothing was stored and the stream stays where it was; `refusal` says why."
+          },
+          "overwrote": {
+            "type": "boolean",
+            "description": "With `applied`: the Save replaced an account Save newer than the `base` this device knew."
+          },
+          "refusal": {
+            "$ref": "#/components/schemas/Refusal"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
       "GuestMerged": {
         "type": "object",
         "properties": {
@@ -8455,6 +8516,201 @@
           },
           "422": {
             "description": "stat_not_declared: the Manifest declares no such counter (or no data.stats). stat_invalid: the counter is at its maximum.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: too many Game Data calls (per Player and Game, or per address for leaderboards); retry after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{gameId}/sync": {
+      "post": {
+        "operationId": "syncGameData",
+        "tags": [
+          "gameData"
+        ],
+        "summary": "Exchange one device's Game Data changes with the signed-in Player's account",
+        "description": "For Hosts that keep Game Data on the device. Send the account revision the device last knew and, optionally, one batch: the newest Save and summed Stats steps, numbered 1, 2, 3 within the stream of this installation. A batch is applied once: sending the same sequence again answers `duplicate`, and a skipped sequence is refused with `sync_gap`. The last Save the account accepts wins. The answer carries what changed in the account after `base`.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stream": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "A UUID this installation made once for this Game and Player."
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The `revision` of the last answer; 0 on a device that has none."
+                  },
+                  "batch": {
+                    "type": "object",
+                    "properties": {
+                      "seq": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "save": {
+                        "type": "object",
+                        "properties": {
+                          "data": {
+                            "description": "Any JSON value the schema accepts."
+                          }
+                        }
+                      },
+                      "stats": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "description": "How much to add to each counter."
+                      }
+                    },
+                    "required": [
+                      "seq"
+                    ]
+                  }
+                },
+                "required": [
+                  "stream",
+                  "base"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account state; `batch` says what happened to the batch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncedGameData"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId or body is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no published Game with this gameId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "taken_down: an admin took the Game down; its Game Data is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "save_too_large: the body is over 192KB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "save_invalid: the Save is not JSON or nests too deep.",
             "content": {
               "application/json": {
                 "schema": {
