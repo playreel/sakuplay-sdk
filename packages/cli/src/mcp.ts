@@ -183,6 +183,17 @@ export const mcpTools: readonly Tool[] = [
     argv: (args) => ['games', 'unbookmark', '--', s(args.gameId)],
   },
   {
+    name: 'actions_push',
+    description:
+      'Deliver up to 50 actions a Player took while offline. Each action states the wanted end state, so sending the same batch again changes nothing.',
+    fields: {
+      actions: text(
+        'A JSON array of { id, kind, target, want }: kind reel.like with a reelId or game.bookmark with a gameId.',
+      ),
+    },
+    argv: (args) => ['actions', 'push', '--data', s(args.actions)],
+  },
+  {
     name: 'games_bookmarks',
     description: "The signed-in Player's saved Games, newest first.",
     fields: {

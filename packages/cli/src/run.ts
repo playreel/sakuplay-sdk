@@ -35,6 +35,7 @@ import { publishPlayReel } from './play-reels.js';
 import { portGame } from './port.js';
 import { previewGame } from './preview.js';
 import { likedReels, likeReel, recordPlay } from './reels.js';
+import { pushActions } from './actions.js';
 import { bookmarkGame, listBookmarks } from './bookmarks.js';
 import { blockPlayer, dismissReport, listBlocks, listReports, reportReel } from './safety.js';
 import {
@@ -202,6 +203,12 @@ Commands:
   players blocked        Print the Creators you blocked
   reels liked <reelId>...
                          Print which of these Reels (at most 30) the signed-in Player likes
+  actions push (--data <json> | --data-file <path>)
+                         Deliver up to 50 actions a Player took while offline, as a JSON array
+                         of { id, kind, target, want }: kind reel.like with a reelId or
+                         game.bookmark with a gameId, want the state the Player wants. Prints
+                         one result per action (applied or refused); sending the same batch
+                         again changes nothing (- reads stdin)
   plays record --reel <reelId> [--play-id <uuid>] [--qualified]
                          Record a Play Session from a Reel as a Host does (no sign-in needed);
                          repeat with the printed playId and --qualified once it is a Qualified
@@ -473,6 +480,9 @@ async function dispatch(io: Io, argv: readonly string[]): Promise<unknown> {
   if (positionals[0] === 'reels') return reelsCommand(io, options, parsed);
   if (positionals[0] === 'players') return playersCommand(io, options, positionals);
   if (positionals[0] === 'comments') return commentsCommand(io, options, parsed);
+  if (command === 'actions push') {
+    return pushActions(io, options, { data: values.data, dataFile: values['data-file'] });
+  }
   if (command === 'plays record') {
     return recordPlay(io, options, {
       reel: values.reel,

@@ -2147,6 +2147,84 @@
           "gameId",
           "bookmarked"
         ]
+      },
+      "ActionResults": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActionResult"
+            },
+            "description": "One per action, in the order sent."
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "ActionResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "refused"
+            ],
+            "description": "applied: the account now holds the wanted state. refused: it never will; do not retry."
+          },
+          "code": {
+            "type": "string",
+            "description": "Why a refused action was refused: not_found or invalid_action."
+          },
+          "likeCount": {
+            "type": "integer",
+            "description": "For an applied reel.like: likes on the Reel, read fresh."
+          }
+        },
+        "required": [
+          "id",
+          "outcome"
+        ]
+      },
+      "PlayerAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Chosen by the caller; names this action in the results."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reel.like",
+              "game.bookmark"
+            ],
+            "description": "reel.like sets whether the caller likes a Reel; game.bookmark whether a Game is saved."
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "A reelId for reel.like, a gameId for game.bookmark."
+          },
+          "want": {
+            "type": "boolean",
+            "description": "The state the Player wants, not a toggle, so sending it again changes nothing."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "want"
+        ]
       }
     },
     "parameters": {}
@@ -9230,6 +9308,106 @@
           },
           "502": {
             "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/actions": {
+      "post": {
+        "operationId": "pushActions",
+        "tags": [
+          "me"
+        ],
+        "summary": "Deliver actions a Player took while the account was out of reach",
+        "description": "Signed-in Players only. At most 50 actions, applied in order, each on its own: one refusal does not stop the rest. Every action states the wanted end state, so a Host that lost the response sends the same batch again.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/PlayerAction"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "actions"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What became of each action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the body is malformed or holds too many actions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned: an admin banned this account; guest_not_allowed: a guest may only play.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; send the batch again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; send the batch again later.",
             "content": {
               "application/json": {
                 "schema": {
