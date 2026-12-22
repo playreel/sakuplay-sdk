@@ -18,9 +18,11 @@ import type {
   CommentReport,
   CreatedApiKey,
   CreatedGuest,
+  CreatorFollow,
   CreatorProfile,
   DeviceAuthorization,
   FeedPage,
+  FollowingPage,
   Game,
   GameBookmark,
   GameDraft,
@@ -154,6 +156,13 @@ export interface Client {
    */
   exchangeAuthorizationCode(request: ExchangeAuthorizationCodeRequest, options?: RequestOptions): Promise<ExchangeAuthorizationCodeResponse>;
   /**
+   * Follow a Creator
+   *
+   * Signed-in Players only; idempotent. listMyFollowing and listFollowingGames
+   * show the change at once.
+   */
+  followCreator(request: FollowCreatorRequest, options?: RequestOptions): Promise<FollowCreatorResponse>;
+  /**
    * A Creator Profile: name, bio and published Games
    *
    * Public. Read through the cached database config, so a change can take up to
@@ -241,6 +250,12 @@ export interface Client {
    */
   listComments(request: ListCommentsRequest, options?: RequestOptions): Promise<ListCommentsResponse>;
   /**
+   * Games from the Creators the signed-in Player follows, newest first
+   *
+   * Each listed Game by a followed Creator, as its Intro Reel.
+   */
+  listFollowingGames(request?: ListFollowingGamesRequest, options?: RequestOptions): Promise<ListFollowingGamesResponse>;
+  /**
    * Every Genre with its count of listed Games
    *
    * Public. Every Genre a Manifest may declare (arcade, puzzle, action, casual,
@@ -263,6 +278,13 @@ export interface Client {
    * ask which of those Games are saved, for example to draw a save button.
    */
   listMyBookmarks(request?: ListMyBookmarksRequest, options?: RequestOptions): Promise<ListMyBookmarksResponse>;
+  /**
+   * The Creators the signed-in Player follows, newest first
+   *
+   * Pass `creatorIds` to ask which of those Creators are followed, for example
+   * to draw a follow button.
+   */
+  listMyFollowing(request?: ListMyFollowingRequest, options?: RequestOptions): Promise<ListMyFollowingResponse>;
   /**
    * The signed-in Player's Games and Drafts, newest first
    *
@@ -463,6 +485,13 @@ export interface Client {
    */
   unbookmarkGame(request: UnbookmarkGameRequest, options?: RequestOptions): Promise<UnbookmarkGameResponse>;
   /**
+   * Stop following a Creator
+   *
+   * Signed-in Players only; idempotent. listMyFollowing and listFollowingGames
+   * show the change at once.
+   */
+  unfollowCreator(request: UnfollowCreatorRequest, options?: RequestOptions): Promise<UnfollowCreatorResponse>;
+  /**
    * Take back a like on a Reel
    *
    * Signed-in Players only; idempotent. The Feed shows the new count within
@@ -508,6 +537,7 @@ export function bind(transport: Transport): Client {
     dismissReport: (request, options) => transport.send(DismissReportOperation, request, options),
     endRound: (request, options) => transport.send(EndRoundOperation, request, options),
     exchangeAuthorizationCode: (request, options) => transport.send(ExchangeAuthorizationCodeOperation, request, options),
+    followCreator: (request, options) => transport.send(FollowCreatorOperation, request, options),
     getCreator: (request, options) => transport.send(GetCreatorOperation, request, options),
     getFeed: (request, options) => transport.send(GetFeedOperation, request, options),
     getGame: (request, options) => transport.send(GetGameOperation, request, options),
@@ -521,9 +551,11 @@ export function bind(transport: Transport): Client {
     likeReel: (request, options) => transport.send(LikeReelOperation, request, options),
     listCommentReports: (request, options) => transport.send(ListCommentReportsOperation, request, options),
     listComments: (request, options) => transport.send(ListCommentsOperation, request, options),
+    listFollowingGames: (request, options) => transport.send(ListFollowingGamesOperation, request, options),
     listGenres: (request, options) => transport.send(ListGenresOperation, request, options),
     listMyBlocks: (request, options) => transport.send(ListMyBlocksOperation, request, options),
     listMyBookmarks: (request, options) => transport.send(ListMyBookmarksOperation, request, options),
+    listMyFollowing: (request, options) => transport.send(ListMyFollowingOperation, request, options),
     listMyGames: (request, options) => transport.send(ListMyGamesOperation, request, options),
     listMyLikes: (request, options) => transport.send(ListMyLikesOperation, request, options),
     listReports: (request, options) => transport.send(ListReportsOperation, request, options),
@@ -552,6 +584,7 @@ export function bind(transport: Transport): Client {
     unbanPlayer: (request, options) => transport.send(UnbanPlayerOperation, request, options),
     unblockPlayer: (request, options) => transport.send(UnblockPlayerOperation, request, options),
     unbookmarkGame: (request, options) => transport.send(UnbookmarkGameOperation, request, options),
+    unfollowCreator: (request, options) => transport.send(UnfollowCreatorOperation, request, options),
     unlikeReel: (request, options) => transport.send(UnlikeReelOperation, request, options),
     updateMe: (request, options) => transport.send(UpdateMeOperation, request, options),
     writeSave: (request, options) => transport.send(WriteSaveOperation, request, options),
@@ -689,6 +722,15 @@ export interface ExchangeAuthorizationCodeRequest {
 }
 
 export type ExchangeAuthorizationCodeResponse = Session;
+
+export interface FollowCreatorRequest {
+  /**
+   * The Creator's Player id.
+   */
+  playerId: string;
+}
+
+export type FollowCreatorResponse = CreatorFollow;
 
 export interface GetCreatorRequest {
   playerId: string;
@@ -849,6 +891,19 @@ export interface ListCommentsRequest {
 
 export type ListCommentsResponse = CommentPage;
 
+export interface ListFollowingGamesRequest {
+  /**
+   * nextCursor of the last page.
+   */
+  cursor?: string;
+  /**
+   * Items per page, at most 48.
+   */
+  limit?: number;
+}
+
+export type ListFollowingGamesResponse = CatalogPage;
+
 export interface ListGenresRequest {}
 
 export type ListGenresResponse = Genres;
@@ -873,6 +928,23 @@ export interface ListMyBookmarksRequest {
 }
 
 export type ListMyBookmarksResponse = CatalogPage;
+
+export interface ListMyFollowingRequest {
+  /**
+   * Comma-separated Player ids, at most 30: only these Creators.
+   */
+  creatorIds?: string;
+  /**
+   * nextCursor of the last page.
+   */
+  cursor?: string;
+  /**
+   * Items per page, at most 48.
+   */
+  limit?: number;
+}
+
+export type ListMyFollowingResponse = FollowingPage;
 
 export interface ListMyGamesRequest {}
 
@@ -1155,6 +1227,15 @@ export interface UnbookmarkGameRequest {
 
 export type UnbookmarkGameResponse = GameBookmark;
 
+export interface UnfollowCreatorRequest {
+  /**
+   * The Creator's Player id.
+   */
+  playerId: string;
+}
+
+export type UnfollowCreatorResponse = CreatorFollow;
+
 export interface UnlikeReelRequest {
   /**
    * A Reel in the Feed.
@@ -1282,6 +1363,13 @@ const ExchangeAuthorizationCodeOperation: Operation = {
   errors: { "400": true, "500": true, "502": true },
 };
 
+const FollowCreatorOperation: Operation = {
+  method: "PUT",
+  route: "/creators/{playerId}/follow",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
 const GetCreatorOperation: Operation = {
   method: "GET",
   route: "/creators/{playerId}",
@@ -1377,6 +1465,14 @@ const ListCommentsOperation: Operation = {
   errors: { "400": true, "404": true, "500": true, "502": true },
 };
 
+const ListFollowingGamesOperation: Operation = {
+  method: "GET",
+  route: "/me/following/games",
+  query: { cursor: "cursor", limit: "limit" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
 const ListGenresOperation: Operation = {
   method: "GET",
   route: "/genres",
@@ -1395,6 +1491,14 @@ const ListMyBookmarksOperation: Operation = {
   method: "GET",
   route: "/me/bookmarks",
   query: { gameIds: "gameIds", cursor: "cursor", limit: "limit" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
+const ListMyFollowingOperation: Operation = {
+  method: "GET",
+  route: "/me/following",
+  query: { creatorIds: "creatorIds", cursor: "cursor", limit: "limit" },
   response: null,
   errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
 };
@@ -1607,6 +1711,13 @@ const UnblockPlayerOperation: Operation = {
 const UnbookmarkGameOperation: Operation = {
   method: "DELETE",
   route: "/games/{gameId}/bookmark",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const UnfollowCreatorOperation: Operation = {
+  method: "DELETE",
+  route: "/creators/{playerId}/follow",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };

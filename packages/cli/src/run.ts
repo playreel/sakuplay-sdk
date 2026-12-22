@@ -37,6 +37,7 @@ import { previewGame } from './preview.js';
 import { likedReels, likeReel, recordPlay } from './reels.js';
 import { pushActions } from './actions.js';
 import { bookmarkGame, listBookmarks } from './bookmarks.js';
+import { followCreator, listFollowing, listFollowingGames } from './follows.js';
 import { blockPlayer, dismissReport, listBlocks, listReports, reportReel } from './safety.js';
 import {
   dismissCommentReport,
@@ -179,6 +180,9 @@ Commands:
   games bookmarks [gameId...] [--limit <n>] [--cursor <cursor>]
                          Print the signed-in Player's saved Games, newest first; with gameIds
                          (at most 30), only which of those are saved
+  games following [--limit <n>] [--cursor <cursor>]
+                         Print listed Games by the Creators the signed-in Player follows,
+                         newest first
   feed [--limit <n>] [--cursor <cursor>] [--genre <genre>] [--game-id <id>] [--creator-id <id>]
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre
@@ -210,12 +214,21 @@ Commands:
   players unblock <playerId>
                          Unblock a Creator
   players blocked        Print the Creators you blocked
+  players follow <playerId>
+                         Follow a Creator as the signed-in Player; prints following and
+                         followerCount
+  players unfollow <playerId>
+                         Stop following a Creator
+  players following [playerId...] [--limit <n>] [--cursor <cursor>]
+                         Print the Creators the signed-in Player follows, newest first; with
+                         playerIds (at most 30), only which of those are followed
   reels liked <reelId>...
                          Print which of these Reels (at most 30) the signed-in Player likes
   actions push (--data <json> | --data-file <path>)
                          Deliver up to 50 actions a Player took while offline, as a JSON array
-                         of { id, kind, target, ... }: reel.like (reelId) and game.bookmark
-                         (gameId) with want, the state the Player wants; comment.post (gameId)
+                         of { id, kind, target, ... }: reel.like (reelId), game.bookmark
+                         (gameId) and creator.follow (playerId) with want, the state the
+                         Player wants; comment.post (gameId)
                          with body, posted once under that id; reel.report (reelId) with
                          reason; player.block (playerId) with want; play.record (playId) with
                          reel and want, whether the Play qualified. Prints one result per
@@ -309,6 +322,9 @@ function gamesCommand(io: Io, options: GlobalOptions, { values, positionals }: P
       limit: values.limit,
       cursor: values.cursor,
     });
+  }
+  if (action === 'following' && target === undefined) {
+    return listFollowingGames(io, options, { limit: values.limit, cursor: values.cursor });
   }
   if (action === 'bookmarks') {
     return listBookmarks(io, options, {
@@ -432,9 +448,19 @@ function commentsCommand(io: Io, options: GlobalOptions, { values, positionals }
   throw usageRefusal();
 }
 
-function playersCommand(io: Io, options: GlobalOptions, positionals: readonly string[]) {
+function playersCommand(io: Io, options: GlobalOptions, { values, positionals }: Parsed) {
   const [, action, target, ...extra] = positionals;
+  if (action === 'following') {
+    return listFollowing(io, options, {
+      targets: positionals.slice(2),
+      limit: values.limit,
+      cursor: values.cursor,
+    });
+  }
   if (extra.length > 0) throw usageRefusal();
+  if ((action === 'follow' || action === 'unfollow') && target) {
+    return followCreator(io, options, target, action === 'follow');
+  }
   if (action === 'blocked' && target === undefined) return listBlocks(io, options);
   if ((action === 'block' || action === 'unblock') && target) {
     return blockPlayer(io, options, target, action === 'block');
@@ -497,7 +523,7 @@ async function dispatch(io: Io, argv: readonly string[]): Promise<unknown> {
   if (positionals[0] === 'games') return gamesCommand(io, options, parsed);
   if (positionals[0] === 'admin') return adminCommand(io, options, parsed);
   if (positionals[0] === 'reels') return reelsCommand(io, options, parsed);
-  if (positionals[0] === 'players') return playersCommand(io, options, positionals);
+  if (positionals[0] === 'players') return playersCommand(io, options, parsed);
   if (positionals[0] === 'comments') return commentsCommand(io, options, parsed);
   if (command === 'actions push') {
     return pushActions(io, options, { data: values.data, dataFile: values['data-file'] });

@@ -183,12 +183,42 @@ export const mcpTools: readonly Tool[] = [
     argv: (args) => ['games', 'unbookmark', '--', s(args.gameId)],
   },
   {
+    name: 'players_follow',
+    description: 'Follow a Creator as the signed-in Player.',
+    fields: { playerId: text("The Creator's Player id (UUID).") },
+    argv: (args) => ['players', 'follow', '--', s(args.playerId)],
+  },
+  {
+    name: 'players_unfollow',
+    description: 'Stop following a Creator.',
+    fields: { playerId: text("The Creator's Player id (UUID).") },
+    argv: (args) => ['players', 'unfollow', '--', s(args.playerId)],
+  },
+  {
+    name: 'players_following',
+    description: 'The Creators the signed-in Player follows, newest first.',
+    fields: {
+      limit: maybe(whole('Creators per page, at most 48.')),
+      cursor: maybe(text('nextCursor of the last page.')),
+    },
+    argv: (args) => [...flags(args, ['limit', 'cursor']), 'players', 'following'],
+  },
+  {
+    name: 'games_following',
+    description: 'Listed Games by the Creators the signed-in Player follows, newest first.',
+    fields: {
+      limit: maybe(whole('Games per page, at most 48.')),
+      cursor: maybe(text('nextCursor of the last page.')),
+    },
+    argv: (args) => [...flags(args, ['limit', 'cursor']), 'games', 'following'],
+  },
+  {
     name: 'actions_push',
     description:
-      'Deliver up to 50 actions a Player took while offline. A like, saved Game or block states the wanted end state; a comment, report or Play is stored once, so sending the same batch again changes nothing.',
+      'Deliver up to 50 actions a Player took while offline. A like, saved Game, follow or block states the wanted end state; a comment, report or Play is stored once, so sending the same batch again changes nothing.',
     fields: {
       actions: text(
-        'A JSON array of { id, kind, target, ... }: reel.like (reelId) or game.bookmark (gameId) with want; comment.post (gameId) with body; reel.report (reelId) with reason; player.block (playerId) with want; play.record (playId) with reel and want (qualified).',
+        'A JSON array of { id, kind, target, ... }: reel.like (reelId), game.bookmark (gameId) or creator.follow (playerId) with want; comment.post (gameId) with body; reel.report (reelId) with reason; player.block (playerId) with want; play.record (playId) with reel and want (qualified).',
       ),
     },
     argv: (args) => ['actions', 'push', '--data', s(args.actions)],
