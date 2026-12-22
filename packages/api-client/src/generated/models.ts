@@ -49,8 +49,9 @@ export interface AcceptedVideo {
 
 export interface ActionResult {
   /**
-   * Why a refused action was refused: not_found, invalid_action, or for
-   * comment.post rate_limited (the daily comment limit).
+   * Why a refused action was refused: not_found, invalid_action,
+   * guest_not_allowed (a guest sent a kind that needs a signed-in Player), or
+   * for comment.post rate_limited (the daily comment limit).
    */
   code?: string;
   id: string;
@@ -59,8 +60,8 @@ export interface ActionResult {
    */
   likeCount?: number;
   /**
-   * applied: the account now holds the wanted state or the comment. refused: it
-   * never will; do not retry.
+   * applied: the account now holds the wanted state, the comment, the report or
+   * the Play. refused: it never will; do not retry.
    */
   outcome: "applied" | "refused";
 }
@@ -714,7 +715,7 @@ export interface Player {
 export interface PlayerAction {
   /**
    * For comment.post: 1 to 500 characters. A comment already posted under this
-   * id is not posted again.
+   * id is not posted again. For reel.report: an optional note for the admin.
    */
   body?: string;
   /**
@@ -724,16 +725,29 @@ export interface PlayerAction {
   id: string;
   /**
    * reel.like sets whether the caller likes a Reel; game.bookmark whether a
-   * Game is saved; comment.post adds one comment to a Game.
+   * Game is saved; comment.post adds one comment to a Game; reel.report reports
+   * a Reel once; player.block sets whether a Creator is blocked; play.record
+   * records a Play or marks it qualified. A guest may send the last three.
    */
-  kind: "reel.like" | "game.bookmark" | "comment.post";
+  kind: "reel.like" | "game.bookmark" | "comment.post" | "reel.report" | "player.block" | "play.record";
   /**
-   * A reelId for reel.like, a gameId for game.bookmark and comment.post.
+   * For reel.report: why. One report per Player per Reel; a second one changes
+   * nothing.
+   */
+  reason?: "spam" | "sexual" | "violent" | "hateful" | "illegal" | "other";
+  /**
+   * For play.record: the Reel the Play started from.
+   */
+  reel?: string;
+  /**
+   * A reelId for reel.like and reel.report, a gameId for game.bookmark and
+   * comment.post, a playerId for player.block, the playId for play.record.
    */
   target: string;
   /**
-   * For reel.like and game.bookmark: the state the Player wants, not a toggle,
-   * so sending it again changes nothing.
+   * For reel.like, game.bookmark and player.block: the state the Player wants,
+   * not a toggle, so sending it again changes nothing. For play.record: whether
+   * the Play is qualified; a qualified Play stays qualified.
    */
   want?: boolean;
 }

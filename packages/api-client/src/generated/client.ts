@@ -331,9 +331,10 @@ export interface Client {
   /**
    * Deliver actions a Player took while the account was out of reach
    *
-   * Signed-in Players only. At most 50 actions, applied in order, each on its
-   * own: one refusal does not stop the rest. Every action states the wanted end
-   * state, so a Host that lost the response sends the same batch again.
+   * Signed-in Players, and guests for reel.report, player.block and
+   * play.record. At most 50 actions, applied in order, each on its own: one
+   * refusal does not stop the rest. Every action states the wanted end state,
+   * so a Host that lost the response sends the same batch again.
    */
   pushActions(request: PushActionsRequest, options?: RequestOptions): Promise<PushActionsResponse>;
   /**
