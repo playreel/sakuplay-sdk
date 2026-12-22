@@ -118,6 +118,13 @@ Commands:
   games search [words] [--genre <genre>] [--sort popular|new] [--limit <n>] [--cursor <cursor>]
                          Print listed Games whose title, description or Creator name holds the
                          words, most played first (or newest with --sort new) (no sign-in needed)
+  games bookmark <gameId>
+                         Save a listed Game as the signed-in Player; prints bookmarked
+  games unbookmark <gameId>
+                         Take the Game off the saved list
+  games bookmarks [gameId...] [--limit <n>] [--cursor <cursor>]
+                         Print the signed-in Player's saved Games, newest first; with gameIds
+                         (at most 30), only which of those are saved
   feed [--limit <n>] [--cursor <cursor>] [--genre <genre>] [--game-id <id>] [--creator-id <id>]
                          Print one page of the Feed, ranked by Qualified Play rate, likes and
                          freshness with 20% exploration; each Reel has its likeCount. --genre

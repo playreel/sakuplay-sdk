@@ -21,6 +21,7 @@ import type {
   DeviceAuthorization,
   FeedPage,
   Game,
+  GameBookmark,
   GameDraft,
   GameLaunch,
   GamePlayer,
@@ -78,6 +79,13 @@ export interface Client {
    * Creators: read the list with listMyBlocks and filter the Feed.
    */
   blockPlayer(request: BlockPlayerRequest, options?: RequestOptions): Promise<BlockPlayerResponse>;
+  /**
+   * Save a Game to come back to
+   *
+   * Signed-in Players only; idempotent. listMyBookmarks shows the change at
+   * once.
+   */
+  bookmarkGame(request: BookmarkGameRequest, options?: RequestOptions): Promise<BookmarkGameResponse>;
   /**
    * Create an API key for the signed-in Player
    */
@@ -245,6 +253,13 @@ export interface Client {
    * Oldest first, at most 500. Any signed-in Player or guest.
    */
   listMyBlocks(request?: ListMyBlocksRequest, options?: RequestOptions): Promise<ListMyBlocksResponse>;
+  /**
+   * The Games the signed-in Player saved, newest first
+   *
+   * Each saved Game that is still listed, as its Intro Reel. Pass `gameIds` to
+   * ask which of those Games are saved, for example to draw a save button.
+   */
+  listMyBookmarks(request?: ListMyBookmarksRequest, options?: RequestOptions): Promise<ListMyBookmarksResponse>;
   /**
    * The signed-in Player's Games and Drafts, newest first
    *
@@ -416,6 +431,13 @@ export interface Client {
    */
   unblockPlayer(request: UnblockPlayerRequest, options?: RequestOptions): Promise<UnblockPlayerResponse>;
   /**
+   * Take a Game off the saved list
+   *
+   * Signed-in Players only; idempotent. listMyBookmarks shows the change at
+   * once.
+   */
+  unbookmarkGame(request: UnbookmarkGameRequest, options?: RequestOptions): Promise<UnbookmarkGameResponse>;
+  /**
    * Take back a like on a Reel
    *
    * Signed-in Players only; idempotent. The Feed shows the new count within
@@ -450,6 +472,7 @@ export function bind(transport: Transport): Client {
   return {
     banPlayer: (request, options) => transport.send(BanPlayerOperation, request, options),
     blockPlayer: (request, options) => transport.send(BlockPlayerOperation, request, options),
+    bookmarkGame: (request, options) => transport.send(BookmarkGameOperation, request, options),
     createApiKey: (request, options) => transport.send(CreateApiKeyOperation, request, options),
     createGameDraft: (request, options) => transport.send(CreateGameDraftOperation, request, options),
     createGuest: (request, options) => transport.send(CreateGuestOperation, request, options),
@@ -475,6 +498,7 @@ export function bind(transport: Transport): Client {
     listComments: (request, options) => transport.send(ListCommentsOperation, request, options),
     listGenres: (request, options) => transport.send(ListGenresOperation, request, options),
     listMyBlocks: (request, options) => transport.send(ListMyBlocksOperation, request, options),
+    listMyBookmarks: (request, options) => transport.send(ListMyBookmarksOperation, request, options),
     listMyGames: (request, options) => transport.send(ListMyGamesOperation, request, options),
     listMyLikes: (request, options) => transport.send(ListMyLikesOperation, request, options),
     listReports: (request, options) => transport.send(ListReportsOperation, request, options),
@@ -500,6 +524,7 @@ export function bind(transport: Transport): Client {
     takeDownReel: (request, options) => transport.send(TakeDownReelOperation, request, options),
     unbanPlayer: (request, options) => transport.send(UnbanPlayerOperation, request, options),
     unblockPlayer: (request, options) => transport.send(UnblockPlayerOperation, request, options),
+    unbookmarkGame: (request, options) => transport.send(UnbookmarkGameOperation, request, options),
     unlikeReel: (request, options) => transport.send(UnlikeReelOperation, request, options),
     updateMe: (request, options) => transport.send(UpdateMeOperation, request, options),
     writeSave: (request, options) => transport.send(WriteSaveOperation, request, options),
@@ -524,6 +549,15 @@ export interface BlockPlayerRequest {
 }
 
 export type BlockPlayerResponse = Block;
+
+export interface BookmarkGameRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
+export type BookmarkGameResponse = GameBookmark;
 
 export interface CreateApiKeyRequest {
   name: string;
@@ -796,6 +830,23 @@ export interface ListMyBlocksRequest {}
 
 export type ListMyBlocksResponse = MyBlocks;
 
+export interface ListMyBookmarksRequest {
+  /**
+   * Comma-separated gameIds, at most 30: only these Games.
+   */
+  gameIds?: string;
+  /**
+   * nextCursor of the last page.
+   */
+  cursor?: string;
+  /**
+   * Games per page, at most 48.
+   */
+  limit?: number;
+}
+
+export type ListMyBookmarksResponse = CatalogPage;
+
 export interface ListMyGamesRequest {}
 
 export type ListMyGamesResponse = MyGames;
@@ -1044,6 +1095,15 @@ export interface UnblockPlayerRequest {
 
 export type UnblockPlayerResponse = Block;
 
+export interface UnbookmarkGameRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
+export type UnbookmarkGameResponse = GameBookmark;
+
 export interface UnlikeReelRequest {
   /**
    * A Reel in the Feed.
@@ -1084,6 +1144,13 @@ const BanPlayerOperation: Operation = {
 const BlockPlayerOperation: Operation = {
   method: "PUT",
   route: "/players/{playerId}/block",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const BookmarkGameOperation: Operation = {
+  method: "PUT",
+  route: "/games/{gameId}/bookmark",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
@@ -1273,6 +1340,14 @@ const ListMyBlocksOperation: Operation = {
   errors: { "401": true, "403": true, "500": true, "502": true },
 };
 
+const ListMyBookmarksOperation: Operation = {
+  method: "GET",
+  route: "/me/bookmarks",
+  query: { gameIds: "gameIds", cursor: "cursor", limit: "limit" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
 const ListMyGamesOperation: Operation = {
   method: "GET",
   route: "/me/games",
@@ -1458,6 +1533,13 @@ const UnbanPlayerOperation: Operation = {
 const UnblockPlayerOperation: Operation = {
   method: "DELETE",
   route: "/players/{playerId}/block",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const UnbookmarkGameOperation: Operation = {
+  method: "DELETE",
+  route: "/games/{gameId}/bookmark",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
