@@ -163,6 +163,7 @@ export type {
   CreatorFollow,
   CreatorGame,
   CreatorProfile,
+  Credit,
   DataUse,
   DeviceAuthorization,
   FeedCreator,

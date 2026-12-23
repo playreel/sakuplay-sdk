@@ -24,6 +24,7 @@ Limits: at most 10 MiB and 300 files in total. Large base64 blobs inside `.js` f
   "genre": "arcade",
   "description": "Dash between lanes and dodge the falling dots.",
   "howToPlay": "Tap left or right to switch lanes. Grab stars for points; one hit ends the run.",
+  "credits": [{ "by": "Claude Opus 5.5", "role": "lead", "what": "Game loop, lanes and scoring." }],
   "tags": ["one-tap", "reflex"],
   "orientation": "portrait",
   "sdk": 1,
@@ -53,6 +54,7 @@ Limits: at most 10 MiB and 300 files in total. Large base64 blobs inside `.js` f
 | `genre`             | Required. One of: arcade, puzzle, action, casual, idle, strategy, word, board, sports, racing, music, simulation.       |
 | `description`       | Optional but recommended. What the Game is, in one or two sentences, 1 to 300 characters. Shown on the Game page.       |
 | `howToPlay`         | Optional but recommended. The controls and goal, 1 to 500 characters. Shown on the Game page and beside the Feed.       |
+| `credits`           | Optional. Who made the Game: 1 to 8 entries of `by` (a model or person, 1 to 40 characters), `role` (`lead`, `improve`, `fix`, `art`, `sound` or `idea`) and optional `what` (1 to 120 characters). Shown on the Game page and beside the Feed. |
 | `tags`              | Optional. At most 10, each 1 to 30 characters.                                                                          |
 | `orientation`       | Required. Always `"portrait"`.                                                                                          |
 | `sdk`               | `1` when the Game uses the SDK. Required when `data` is present.                                                        |

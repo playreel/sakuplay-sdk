@@ -3,6 +3,7 @@
   "genre": "arcade",
   "description": "Stack swinging blocks as high as you can.",
   "howToPlay": "Tap to drop the block. Land it on the tower; the overhang is cut off.",
+  "credits": [{ "by": "Claude Opus 5.5", "role": "lead", "what": "Tower physics and the overhang cut." }],
   "tags": ["one-tap", "stacking"],
   "orientation": "portrait"
 }

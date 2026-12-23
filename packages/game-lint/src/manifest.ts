@@ -57,6 +57,8 @@ const ManifestData = z
   })
   .strict();
 
+export const creditRoles = ['lead', 'improve', 'fix', 'art', 'sound', 'idea'] as const;
+
 const ManifestSchema = z
   .object({
     $schema: z.string().optional(),
@@ -68,6 +70,19 @@ const ManifestSchema = z
       .pipe(z.enum(genres, { error: genreError })),
     description: z.string().trim().min(1).max(300).optional(),
     howToPlay: z.string().trim().min(1).max(500).optional(),
+    credits: z
+      .array(
+        z
+          .object({
+            by: z.string().trim().min(1).max(40),
+            role: z.enum(creditRoles),
+            what: z.string().trim().min(1).max(120).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(8)
+      .optional(),
     tags: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
     orientation: z.literal('portrait'),
     sdk: z.literal(1).optional(),

@@ -286,6 +286,21 @@ export interface CreatorProfile {
   id: string;
 }
 
+export interface Credit {
+  /**
+   * A model or person, as the Manifest names them.
+   */
+  by: string;
+  /**
+   * What kind of part they had.
+   */
+  role: "lead" | "improve" | "fix" | "art" | "sound" | "idea";
+  /**
+   * What they did, in a few words.
+   */
+  what?: string;
+}
+
 /**
  * Read-only, derived from the published Manifest: `none` is a static page
  * without the SDK; `sdk` uses the SDK but keeps no per-Player data; `player`
@@ -328,6 +343,10 @@ export interface FeedPage {
 
 export interface FeedReel {
   creator: FeedCreator;
+  /**
+   * The Manifest's credits: who made the Game; absent when it has none.
+   */
+  credits?: Credit[];
   /**
    * Read-only, derived from the published Manifest: `none` is a static page
    * without the SDK; `sdk` uses the SDK but keeps no per-Player data; `player`
@@ -551,6 +570,10 @@ export interface GameSave {
 
 export interface GameShare {
   creator: ShareCreator;
+  /**
+   * The Manifest's credits: who made the Game; absent when it has none.
+   */
+  credits?: Credit[];
   /**
    * Read-only, derived from the published Manifest: `none` is a static page
    * without the SDK; `sdk` uses the SDK but keeps no per-Player data; `player`
