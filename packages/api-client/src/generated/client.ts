@@ -432,10 +432,11 @@ export interface Client {
    * Every listed Game, searchable
    *
    * Public. Lists each listed Game once, by its Intro Reel. `q` matches the
-   * title, the Manifest description and the Creator name, without case. `sort`
-   * ranks by Qualified Plays of all time (popular, the default), today, this
-   * week or rising, or by publish time (new); counts come from per-day totals.
-   * Read through the cache, so up to about a minute old.
+   * title, the Manifest description and the Creator name, without case;
+   * `gameIds` keeps only the named Games. `sort` ranks by Qualified Plays of
+   * all time (popular, the default), today, this week or rising, or by publish
+   * time (new); counts come from per-day totals. Read through the cache, so up
+   * to about a minute old.
    */
   searchGames(request?: SearchGamesRequest, options?: RequestOptions): Promise<SearchGamesResponse>;
   /**
@@ -1168,6 +1169,11 @@ export interface SearchGamesRequest {
    */
   genre?: string;
   /**
+   * Comma-separated gameIds, at most 30: only these Games, for example the ones
+   * a Player played on this device.
+   */
+  gameIds?: string;
+  /**
    * popular: most Qualified Plays of all time. today: most today (UTC). week:
    * most in the last 7 days. rising: the biggest gain over the 7 days before,
    * among Games with at least 3 this week. new: newest first.
@@ -1723,7 +1729,7 @@ const RestoreReelOperation: Operation = {
 const SearchGamesOperation: Operation = {
   method: "GET",
   route: "/catalog",
-  query: { q: "q", genre: "genre", sort: "sort", cursor: "cursor", limit: "limit" },
+  query: { q: "q", genre: "genre", gameIds: "gameIds", sort: "sort", cursor: "cursor", limit: "limit" },
   response: null,
   errors: { "400": true, "500": true, "502": true },
 };

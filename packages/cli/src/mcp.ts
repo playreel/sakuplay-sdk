@@ -163,11 +163,12 @@ export const mcpTools: readonly Tool[] = [
           'popular (default, all-time plays), today, week (last 7 days), rising (gain over the week before) or new.',
         ),
       ),
+      games: maybe(text('Comma-separated gameIds, at most 30: only these Games.')),
       limit: maybe(whole('Games per page, at most 48.')),
       cursor: maybe(text('nextCursor of the last page.')),
     },
     argv: (args) => [
-      ...flags(args, ['genre', 'sort', 'limit', 'cursor']),
+      ...flags(args, ['genre', 'sort', 'games', 'limit', 'cursor']),
       'games',
       'search',
       '--',

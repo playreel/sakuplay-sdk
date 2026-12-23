@@ -2658,7 +2658,7 @@
           "feed"
         ],
         "summary": "Every listed Game, searchable",
-        "description": "Public. Lists each listed Game once, by its Intro Reel. `q` matches the title, the Manifest description and the Creator name, without case. `sort` ranks by Qualified Plays of all time (popular, the default), today, this week or rising, or by publish time (new); counts come from per-day totals. Read through the cache, so up to about a minute old.",
+        "description": "Public. Lists each listed Game once, by its Intro Reel. `q` matches the title, the Manifest description and the Creator name, without case; `gameIds` keeps only the named Games. `sort` ranks by Qualified Plays of all time (popular, the default), today, this week or rising, or by publish time (new); counts come from per-day totals. Read through the cache, so up to about a minute old.",
         "security": [],
         "parameters": [
           {
@@ -2685,6 +2685,16 @@
             "required": false,
             "description": "Only Games of this Genre (one of listGenres).",
             "name": "genre",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated gameIds, at most 30: only these Games, for example the ones a Player played on this device."
+            },
+            "required": false,
+            "description": "Comma-separated gameIds, at most 30: only these Games, for example the ones a Player played on this device.",
+            "name": "gameIds",
             "in": "query"
           },
           {
