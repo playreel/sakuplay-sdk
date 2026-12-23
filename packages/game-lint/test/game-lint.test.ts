@@ -171,7 +171,9 @@ describe('parseManifest', () => {
     const credit = { by: ' Claude Opus 5.5 ', role: 'lead', what: 'Wrote the game loop.' };
     expect(parseManifest(JSON.stringify({ ...base, credits: [credit] }))).toMatchObject({
       ok: true,
-      manifest: { credits: [{ by: 'Claude Opus 5.5', role: 'lead', what: 'Wrote the game loop.' }] },
+      manifest: {
+        credits: [{ by: 'Claude Opus 5.5', role: 'lead', what: 'Wrote the game loop.' }],
+      },
     });
     for (const credits of [
       [],
