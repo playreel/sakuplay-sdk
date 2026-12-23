@@ -166,6 +166,27 @@ describe('parseManifest', () => {
     }
   });
 
+  it('accepts up to 8 credits with a known role', () => {
+    const base = { title: 'x', genre: 'arcade', orientation: 'portrait' };
+    const credit = { by: ' Claude Opus 5.5 ', role: 'lead', what: 'Wrote the game loop.' };
+    expect(parseManifest(JSON.stringify({ ...base, credits: [credit] }))).toMatchObject({
+      ok: true,
+      manifest: {
+        credits: [{ by: 'Claude Opus 5.5', role: 'lead', what: 'Wrote the game loop.' }],
+      },
+    });
+    for (const credits of [
+      [],
+      [{ by: 'x', role: 'boss' }],
+      [{ by: '', role: 'fix' }],
+      [{ by: 'x', role: 'fix', what: 'x'.repeat(121) }],
+      [{ by: 'x', role: 'fix', tokens: 3 }],
+      Array.from({ length: 9 }, () => ({ by: 'x', role: 'fix' })),
+    ]) {
+      expect(parseManifest(JSON.stringify({ ...base, credits })).ok).toBe(false);
+    }
+  });
+
   it('accepts the ADR-0004 data shape with the SDK', () => {
     const result = parseManifest(
       JSON.stringify({

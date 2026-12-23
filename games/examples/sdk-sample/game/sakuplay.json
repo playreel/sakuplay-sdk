@@ -3,6 +3,7 @@
   "genre": "arcade",
   "description": "Dash between lanes and dodge the falling dots.",
   "howToPlay": "Tap left or right to switch lanes. Grab stars for points; one hit ends the run.",
+  "credits": [{ "by": "Claude Opus 5.5", "role": "lead", "what": "Lanes, scoring and the Save." }],
   "tags": ["one-tap", "reflex"],
   "orientation": "portrait",
   "sdk": 1,

@@ -8,7 +8,7 @@ export type { Genre } from './genres.js';
 export { genres, isGenre } from './genres.js';
 export { formatBytes, limits } from './limits.js';
 export type { Manifest, ManifestResult } from './manifest.js';
-export { manifestPath, parseManifest } from './manifest.js';
+export { creditRoles, manifestPath, parseManifest } from './manifest.js';
 export type { PackageFile, PackageReview } from './package.js';
 export { checkPackageSize, indexPath, reviewPackage } from './package.js';
 export { fileListPath, matchesPreload, packageFileList } from './preload.js';
