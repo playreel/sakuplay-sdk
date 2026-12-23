@@ -177,12 +177,13 @@ Commands:
   games launch <gameId>  Get a Launch Token and the Game URL to open (no sign-in needed)
   games share <gameId>   Print what the share page /g/<gameId> shows: title, Creator, Intro Reel
                          and dataUse (none, sdk or player) (no sign-in needed)
-  games search [words] [--genre <genre>] [--sort popular|today|week|rising|new] [--limit <n>]
-         [--cursor <cursor>]
+  games search [words] [--genre <genre>] [--sort popular|today|week|rising|new]
+         [--games <gameId,gameId,...>] [--limit <n>] [--cursor <cursor>]
                          Print listed Games whose title, description or Creator name holds the
                          words, most played first; --sort today or week ranks by Qualified Plays
                          today (UTC) or in the last 7 days, rising by the gain over the week
-                         before, new by publish time (no sign-in needed)
+                         before, new by publish time; --games keeps only those Games (at
+                         most 30) (no sign-in needed)
   games bookmark <gameId>
                          Save a listed Game as the signed-in Player; prints bookmarked
   games unbookmark <gameId>
@@ -335,6 +336,7 @@ function gamesCommand(io: Io, options: GlobalOptions, { values, positionals }: P
       query: positionals.slice(2).join(' '),
       genre: values.genre,
       sort: values.sort,
+      games: values.games,
       limit: values.limit,
       cursor: values.cursor,
     });

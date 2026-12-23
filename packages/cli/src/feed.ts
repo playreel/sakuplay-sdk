@@ -1,3 +1,4 @@
+import { isGameId } from '@sakuplay/game-lint/paths';
 import { writeFile } from 'node:fs/promises';
 import type { Client } from '@sakuplay/api-client';
 import type { GlobalOptions } from './api.js';
@@ -59,11 +60,15 @@ export function searchCatalog(
     query: string;
     genre: string | undefined;
     sort: string | undefined;
+    games: string | undefined;
     limit: string | undefined;
     cursor: string | undefined;
   },
 ): Promise<unknown> {
   const { query, genre, sort, cursor } = request;
+  const gameIds = request.games?.split(',').filter((id) => id !== '');
+  const bad = gameIds?.find((id) => !isGameId(id));
+  if (bad !== undefined) throw new CliRefusal('invalid_target', `${bad} is not a gameId.`, 2);
   if (sort !== undefined && !isCatalogSort(sort)) {
     throw new CliRefusal('usage', `Pass --sort with one of: ${catalogSorts.join(', ')}.`, 2);
   }
@@ -74,6 +79,7 @@ export function searchCatalog(
       ...(words === '' ? {} : { q: words }),
       ...(genre === undefined ? {} : { genre }),
       ...(sort === undefined ? {} : { sort }),
+      ...(gameIds === undefined || gameIds.length === 0 ? {} : { gameIds: gameIds.join(',') }),
       ...(limit === undefined ? {} : { limit }),
       ...(cursor === undefined ? {} : { cursor }),
     }),
