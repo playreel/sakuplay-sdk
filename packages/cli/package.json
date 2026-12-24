@@ -1,6 +1,6 @@
 {
   "name": "@sakuplay/cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "sakuplay: the SakuPlay CLI for Creators and their agents",
   "license": "MIT",
   "repository": {

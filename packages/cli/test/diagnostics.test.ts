@@ -16,12 +16,16 @@ beforeEach(async () => {
 
 afterEach(() => rm(directory, { recursive: true, force: true }));
 
-async function cli(argv: string[], fetchApi: typeof fetch = () => Promise.reject(new Error())) {
+async function cli(
+  argv: string[],
+  fetchApi: typeof fetch = () => Promise.reject(new Error()),
+  env: Record<string, string> = {},
+) {
   let stdout = '';
   let stderr = '';
   const exitCode = await run(argv, {
     configDir: directory,
-    env: {},
+    env,
     fetch: fetchApi,
     stdout: (value) => {
       stdout += value;
@@ -49,8 +53,45 @@ describe('sakuplay doctor', () => {
       status: 'api_url_missing',
       cliVersion: manifest.version,
       node: process.versions.node,
+      credential: 'none',
       signedIn: false,
       apiReachable: false,
+    });
+  });
+
+  it('reports an API key file as the credential in use without sending the key', async () => {
+    const keyFile = join(directory, 'api-key');
+    await writeFile(keyFile, 'prk_doctor_test\n');
+    const requests: Request[] = [];
+    const result = await cli(
+      ['doctor', '--json', '--api-url', apiUrl],
+      async (input, init) => {
+        requests.push(new Request(input, init));
+        return Response.json({ genres: [] });
+      },
+      { SAKUPLAY_API_KEY_FILE: keyFile },
+    );
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      status: 'ok',
+      credential: 'api_key_file',
+      signedIn: false,
+      apiReachable: true,
+    });
+    expect(requests[0]?.headers.get('authorization') ?? '').not.toContain('prk_doctor_test');
+  });
+
+  it('refuses to report ok when the API key file cannot be read', async () => {
+    const result = await cli(
+      ['doctor', '--json', '--api-url', apiUrl],
+      async () => Response.json({ genres: [] }),
+      { SAKUPLAY_API_KEY_FILE: join(directory, 'missing-key') },
+    );
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      status: 'api_key_file_unreadable',
+      credential: 'api_key_file',
+      apiReachable: true,
     });
   });
 
@@ -64,6 +105,7 @@ describe('sakuplay doctor', () => {
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({
       status: 'ok',
+      credential: 'session',
       signedIn: true,
       apiReachable: true,
     });

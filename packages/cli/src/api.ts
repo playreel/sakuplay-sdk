@@ -36,7 +36,7 @@ function nonEmptyKey(raw: string, source: string): string {
   return key;
 }
 
-async function keyFromFile(path: string): Promise<string> {
+export async function keyFromFile(path: string): Promise<string> {
   try {
     return nonEmptyKey(await readFile(path, 'utf8'), 'SAKUPLAY_API_KEY_FILE');
   } catch (error) {
