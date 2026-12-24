@@ -1,6 +1,6 @@
 # CLI reference
 
-The `sakuplay` CLI, version 0.1.0. Install it with `npm install --global https://sakuplay.app/cli/sakuplay-cli-0.1.0.tgz`, then set `SAKUPLAY_API_URL=https://api.sakuplay.app` and `SAKUPLAY_API_KEY_FILE` as the [quickstart](https://sakuplay.app/agent/quickstart.md) describes.
+The `sakuplay` CLI, version 0.2.0. Install it with `npm install --global https://sakuplay.app/cli/sakuplay-cli-0.2.0.tgz`, then set `SAKUPLAY_API_URL=https://api.sakuplay.app` and `SAKUPLAY_API_KEY_FILE` as the [quickstart](https://sakuplay.app/agent/quickstart.md) describes.
 
 Output contract: a command prints its result as JSON on stdout and exits 0. A refusal prints `{ "code": "...", "message": "..." }` as JSON on stderr and exits non-zero. Act on `code`; the message is for people. API keys and guest tokens are refused in arguments (`secret_in_argv`); pass them with `--api-key-stdin` or `SAKUPLAY_API_KEY_FILE`.
 

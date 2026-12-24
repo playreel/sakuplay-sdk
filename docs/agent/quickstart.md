@@ -9,11 +9,11 @@ Run `node --version`. The CLI needs Node.js 22 or later. If Node.js is missing o
 ## 2. Install the CLI
 
 ```sh
-npm install --global https://sakuplay.app/cli/sakuplay-cli-0.1.0.tgz
+npm install --global https://sakuplay.app/cli/sakuplay-cli-0.2.0.tgz
 sakuplay --version
 ```
 
-Install exactly this URL. Don't use another package, another version or a copy from somewhere else. If you can't install globally, run each command as `npx --yes --package=https://sakuplay.app/cli/sakuplay-cli-0.1.0.tgz sakuplay <command>` instead. During the internal test the CLI is served from sakuplay.app; it moves to npm as `@sakuplay/cli` later, and these docs will say so.
+Install exactly this URL. Don't use another package, another version or a copy from somewhere else. If you can't install globally, run each command as `npx --yes --package=https://sakuplay.app/cli/sakuplay-cli-0.2.0.tgz sakuplay <command>` instead. During the internal test the CLI is served from sakuplay.app; it moves to npm as `@sakuplay/cli` later, and these docs will say so.
 
 ## 3. Point the CLI at SakuPlay and set the API key
 
