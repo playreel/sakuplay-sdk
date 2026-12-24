@@ -1,5 +1,5 @@
 import manifest from '../package.json' with { type: 'json' };
-import { clientFor, sameApi, type GlobalOptions } from './api.js';
+import { clientFor, keyFromFile, sameApi, type GlobalOptions } from './api.js';
 import type { Io } from './io.js';
 import { readSession, type StoredSession } from './session-store.js';
 
@@ -16,6 +16,15 @@ async function apiReachable(io: Io, apiUrl: string): Promise<boolean> {
   }
 }
 
+async function keyFileReadable(path: string): Promise<boolean> {
+  try {
+    await keyFromFile(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function doctor(io: Io, options: GlobalOptions) {
   let session: StoredSession | undefined;
   let sessionUnreadable = false;
@@ -26,19 +35,25 @@ export async function doctor(io: Io, options: GlobalOptions) {
   }
 
   const apiUrl = options.apiUrl ?? io.env.SAKUPLAY_API_URL ?? session?.apiUrl;
+  const keyFile = io.env.SAKUPLAY_API_KEY_FILE;
+  const keyReadable = !!keyFile && (await keyFileReadable(keyFile));
+  const signedIn = !!session && !!apiUrl && sameApi(apiUrl, session.apiUrl);
   const reachable = !!apiUrl && (await apiReachable(io, apiUrl));
   const status = sessionUnreadable
     ? 'session_unreadable'
     : !apiUrl
       ? 'api_url_missing'
-      : reachable
-        ? 'ok'
-        : 'api_unreachable';
+      : keyFile && !keyReadable
+        ? 'api_key_file_unreadable'
+        : reachable
+          ? 'ok'
+          : 'api_unreachable';
   return {
     status,
     cliVersion,
     node: process.versions.node,
-    signedIn: !!session && !!apiUrl && sameApi(apiUrl, session.apiUrl),
+    credential: keyFile ? 'api_key_file' : signedIn ? 'session' : 'none',
+    signedIn,
     apiReachable: reachable,
   };
 }

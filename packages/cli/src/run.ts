@@ -59,7 +59,7 @@ const secretPrefixes = ['prk_', 'prg_'];
 export const usage = `Usage: sakuplay <command> [options]
 
 Commands:
-  doctor [--json]        Report CLI and Node versions, stored sign-in and API reachability as JSON
+  doctor [--json]        Report CLI and Node versions, the credential in use and API reachability as JSON
   login                  Sign in with a WorkOS device code; stores the session in the user config dir
   login --browser [--port <n>]
                          Sign in through the browser instead (AuthKit, authorization code + PKCE);

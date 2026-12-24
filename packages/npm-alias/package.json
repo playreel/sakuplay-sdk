@@ -1,6 +1,6 @@
 {
   "name": "sakuplay",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Run the SakuPlay CLI with npx sakuplay",
   "license": "MIT",
   "repository": {
@@ -23,7 +23,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@sakuplay/cli": "0.2.0"
+    "@sakuplay/cli": "0.3.0"
   },
   "devDependencies": {
     "tsdown": "^0.23.0"
