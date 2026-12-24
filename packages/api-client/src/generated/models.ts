@@ -318,6 +318,32 @@ export interface Credit {
  */
 export type DataUse = "none" | "sdk" | "player";
 
+export interface DayPlays {
+  day: string;
+  plays: number;
+}
+
+export interface DeletedGame {
+  deleted: true;
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * Files still to move or delete. Repeat the same call until it is 0; each
+   * call does a bounded amount of work.
+   */
+  remaining: number;
+}
+
+export interface DeletedReel {
+  deleted: true;
+  /**
+   * The Reel.
+   */
+  reelId: string;
+}
+
 export interface DeviceAuthorization {
   deviceCode: string;
   expiresIn: number;
@@ -445,6 +471,11 @@ export interface Game {
   gameId: string;
   gameUrl: string;
   /**
+   * ISO 8601 time its Creator hid the Game (hideGame); unhideGame lists it
+   * again.
+   */
+  hiddenAt?: string;
+  /**
    * Only while a Draft.
    */
   posterUpload?: PosterUpload;
@@ -512,6 +543,48 @@ export interface GameDraft {
   status: "draft";
   videoUpload: VideoUpload;
 }
+
+export interface GameInsight {
+  /**
+   * Players who saved it.
+   */
+  bookmarks: number;
+  /**
+   * Comments shown.
+   */
+  comments: number;
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * Hidden by its Creator.
+   */
+  hidden: boolean;
+  /**
+   * Likes on its Reels.
+   */
+  likes: number;
+  /**
+   * Qualified Plays since it was published.
+   */
+  plays: number;
+  /**
+   * ISO 8601 timestamp.
+   */
+  publishedAt: string;
+  /**
+   * Qualified Plays in the last `days` days.
+   */
+  recentPlays: number;
+  /**
+   * Taken down by an admin.
+   */
+  takenDown: boolean;
+  title: string;
+}
+
+export type GameInsights = GameInsight & { daily: DayPlays[]; days: number; reels: ReelInsight[] };
 
 export interface GameLaunch {
   /**
@@ -634,6 +707,19 @@ export interface GameStats {
   stats: { [key: string]: number };
 }
 
+export interface GameVisibility {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  hidden: boolean;
+  /**
+   * Files still to move or delete. Repeat the same call until it is 0; each
+   * call does a bounded amount of work.
+   */
+  remaining: number;
+}
+
 export interface GenreCount {
   /**
    * Listed Games of this genre; 0 when none yet.
@@ -662,6 +748,45 @@ export interface GuestMerged {
    * Leaderboard entries moved; the better score was kept.
    */
   scores: number;
+}
+
+export interface InsightTotals {
+  /**
+   * Players who saved it.
+   */
+  bookmarks: number;
+  /**
+   * Comments shown.
+   */
+  comments: number;
+  games: number;
+  /**
+   * Likes on its Reels.
+   */
+  likes: number;
+  /**
+   * Qualified Plays since it was published.
+   */
+  plays: number;
+  /**
+   * Qualified Plays in the last `days` days.
+   */
+  recentPlays: number;
+}
+
+export interface IntroReelChange {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * The Intro Reel before this call.
+   */
+  previousReelId: string;
+  /**
+   * The Reel.
+   */
+  reelId: string;
 }
 
 export interface Leaderboard {
@@ -741,6 +866,77 @@ export interface MyBlocks {
 
 export interface MyGames {
   games: Game[];
+}
+
+export interface MyInsights {
+  /**
+   * Qualified Plays per UTC day, oldest first; today is last.
+   */
+  daily: DayPlays[];
+  /**
+   * How many days `recentPlays` and `daily` cover.
+   */
+  days: number;
+  /**
+   * Players who follow the Creator.
+   */
+  followers: number;
+  games: GameInsight[];
+  totals: InsightTotals;
+}
+
+export interface MyReel {
+  /**
+   * ISO 8601 timestamp.
+   */
+  createdAt: string;
+  durationSeconds?: number;
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  gameTitle?: string;
+  /**
+   * intro: the Game's Intro Reel; play: an uploaded Play Reel.
+   */
+  kind: "intro" | "play";
+  /**
+   * Likes on this Reel.
+   */
+  likes: number;
+  /**
+   * In the Feed now; false while uploading, hidden or taken down.
+   */
+  listed: boolean;
+  /**
+   * Only while listed.
+   */
+  playbackUrl?: string;
+  /**
+   * Qualified Plays opened from this Reel.
+   */
+  plays: number;
+  /**
+   * Only while listed.
+   */
+  posterUrl?: string;
+  /**
+   * The Reel.
+   */
+  reelId: string;
+  /**
+   * Plays opened from this Reel.
+   */
+  starts: number;
+  status: "uploading" | "ready";
+  /**
+   * ISO 8601 time an admin took the Reel down.
+   */
+  takenDownAt?: string;
+}
+
+export interface MyReels {
+  reels: MyReel[];
 }
 
 export type OpenCommentReport = CommentReport & { authorId: string; body: string; gameId: string; reporterId: string };
@@ -946,6 +1142,13 @@ export interface Purge {
   remaining: number;
 }
 
+export type ReceivedComment = Comment & { gameTitle: string };
+
+export interface ReceivedCommentPage {
+  comments: ReceivedComment[];
+  nextCursor: string | null;
+}
+
 export interface RecordedPlay {
   playId: string;
   /**
@@ -956,6 +1159,33 @@ export interface RecordedPlay {
    * A Reel in the Feed.
    */
   reelId: string;
+}
+
+export interface ReelInsight {
+  /**
+   * intro: the Game's Intro Reel; play: an uploaded Play Reel.
+   */
+  kind: "intro" | "play";
+  /**
+   * Likes on this Reel.
+   */
+  likes: number;
+  /**
+   * Uploaded by the caller.
+   */
+  own: boolean;
+  /**
+   * Qualified Plays opened from this Reel.
+   */
+  plays: number;
+  /**
+   * The Reel.
+   */
+  reelId: string;
+  /**
+   * Plays opened from this Reel.
+   */
+  starts: number;
 }
 
 export interface ReelLike {

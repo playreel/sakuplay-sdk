@@ -146,7 +146,14 @@ async function resumeDraft(
       : undefined;
   return finishDraft(io, options, gameId, async () => {
     const game = await asPlayer(io, options, (client) => client.getGame({ gameId }));
-    if (game.status !== 'draft') return;
+    if (game.status !== 'draft') {
+      const changes = request.dir ?? request.video ?? request.poster;
+      if (changes === undefined) return;
+      throw new CliRefusal(
+        'not_a_draft',
+        `Game ${gameId} is already ${game.status} and nothing was changed. Publish the changed Game as a new one without --game-id; for a new promo video, use reels publish --intro.`,
+      );
+    }
     if (request.dir !== undefined) await uploadPackage(io, options, gameId, request.dir);
     if (reel) await uploadIntroReel(io, options, gameId, reel);
     if (posterOnly) {

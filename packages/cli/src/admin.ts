@@ -36,7 +36,7 @@ function playerOnly(target: string): string {
   throw new CliRefusal('invalid_target', `${target} is not a Player id (UUID).`, 2);
 }
 
-async function untilSettled<T extends { remaining: number }>(
+export async function untilSettled<T extends { remaining: number }>(
   io: Io,
   options: GlobalOptions,
   call: (client: Client) => Promise<T>,

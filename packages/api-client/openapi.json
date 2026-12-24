@@ -987,6 +987,10 @@
           "takenDownAt": {
             "type": "string",
             "description": "ISO 8601 time an admin took the Game down; it is no longer listed or served."
+          },
+          "hiddenAt": {
+            "type": "string",
+            "description": "ISO 8601 time its Creator hid the Game (hideGame); unhideGame lists it again."
           }
         },
         "required": [
@@ -1484,6 +1488,45 @@
           "createdAt",
           "author",
           "byCreator"
+        ]
+      },
+      "ReceivedCommentPage": {
+        "type": "object",
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedComment"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "comments",
+          "nextCursor"
+        ]
+      },
+      "ReceivedComment": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Comment"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "gameTitle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "gameTitle"
+            ]
+          }
         ]
       },
       "RemovedComment": {
@@ -2523,6 +2566,416 @@
         "required": [
           "title",
           "gameIds"
+        ]
+      },
+      "GameVisibility": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "remaining": {
+            "type": "integer",
+            "description": "Files still to move or delete. Repeat the same call until it is 0; each call does a bounded amount of work."
+          }
+        },
+        "required": [
+          "gameId",
+          "hidden",
+          "remaining"
+        ]
+      },
+      "DeletedGame": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "deleted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "remaining": {
+            "type": "integer",
+            "description": "Files still to move or delete. Repeat the same call until it is 0; each call does a bounded amount of work."
+          }
+        },
+        "required": [
+          "gameId",
+          "deleted",
+          "remaining"
+        ]
+      },
+      "MyReels": {
+        "type": "object",
+        "properties": {
+          "reels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyReel"
+            }
+          }
+        },
+        "required": [
+          "reels"
+        ]
+      },
+      "MyReel": {
+        "type": "object",
+        "properties": {
+          "reelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Reel."
+          },
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "gameTitle": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "play"
+            ],
+            "description": "intro: the Game's Intro Reel; play: an uploaded Play Reel."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "ready"
+            ]
+          },
+          "listed": {
+            "type": "boolean",
+            "description": "In the Feed now; false while uploading, hidden or taken down."
+          },
+          "playbackUrl": {
+            "type": "string",
+            "description": "Only while listed."
+          },
+          "posterUrl": {
+            "type": "string",
+            "description": "Only while listed."
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "starts": {
+            "type": "integer",
+            "description": "Plays opened from this Reel."
+          },
+          "plays": {
+            "type": "integer",
+            "description": "Qualified Plays opened from this Reel."
+          },
+          "likes": {
+            "type": "integer",
+            "description": "Likes on this Reel."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp."
+          },
+          "takenDownAt": {
+            "type": "string",
+            "description": "ISO 8601 time an admin took the Reel down."
+          }
+        },
+        "required": [
+          "reelId",
+          "gameId",
+          "kind",
+          "status",
+          "listed",
+          "starts",
+          "plays",
+          "likes",
+          "createdAt"
+        ]
+      },
+      "IntroReelChange": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "reelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Reel."
+          },
+          "previousReelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Intro Reel before this call."
+          }
+        },
+        "required": [
+          "gameId",
+          "reelId",
+          "previousReelId"
+        ]
+      },
+      "DeletedReel": {
+        "type": "object",
+        "properties": {
+          "reelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Reel."
+          },
+          "deleted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "reelId",
+          "deleted"
+        ]
+      },
+      "MyInsights": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "description": "How many days `recentPlays` and `daily` cover."
+          },
+          "followers": {
+            "type": "integer",
+            "description": "Players who follow the Creator."
+          },
+          "totals": {
+            "$ref": "#/components/schemas/InsightTotals"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayPlays"
+            },
+            "description": "Qualified Plays per UTC day, oldest first; today is last."
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameInsight"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "followers",
+          "totals",
+          "daily",
+          "games"
+        ]
+      },
+      "InsightTotals": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "integer"
+          },
+          "plays": {
+            "type": "integer",
+            "description": "Qualified Plays since it was published."
+          },
+          "recentPlays": {
+            "type": "integer",
+            "description": "Qualified Plays in the last `days` days."
+          },
+          "likes": {
+            "type": "integer",
+            "description": "Likes on its Reels."
+          },
+          "comments": {
+            "type": "integer",
+            "description": "Comments shown."
+          },
+          "bookmarks": {
+            "type": "integer",
+            "description": "Players who saved it."
+          }
+        },
+        "required": [
+          "games",
+          "plays",
+          "recentPlays",
+          "likes",
+          "comments",
+          "bookmarks"
+        ]
+      },
+      "DayPlays": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "plays": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "plays"
+        ]
+      },
+      "GameInsight": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "pattern": "^[a-z2-7]{10,12}$",
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "example": "k3v7q2mxabpd"
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "ISO 8601 timestamp."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Hidden by its Creator."
+          },
+          "takenDown": {
+            "type": "boolean",
+            "description": "Taken down by an admin."
+          },
+          "plays": {
+            "type": "integer",
+            "description": "Qualified Plays since it was published."
+          },
+          "recentPlays": {
+            "type": "integer",
+            "description": "Qualified Plays in the last `days` days."
+          },
+          "likes": {
+            "type": "integer",
+            "description": "Likes on its Reels."
+          },
+          "comments": {
+            "type": "integer",
+            "description": "Comments shown."
+          },
+          "bookmarks": {
+            "type": "integer",
+            "description": "Players who saved it."
+          }
+        },
+        "required": [
+          "gameId",
+          "title",
+          "publishedAt",
+          "hidden",
+          "takenDown",
+          "plays",
+          "recentPlays",
+          "likes",
+          "comments",
+          "bookmarks"
+        ]
+      },
+      "GameInsights": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GameInsight"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "description": "How many days `recentPlays` and `daily` cover."
+              },
+              "daily": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DayPlays"
+                },
+                "description": "Qualified Plays per UTC day, oldest first; today is last."
+              },
+              "reels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReelInsight"
+                }
+              }
+            },
+            "required": [
+              "days",
+              "daily",
+              "reels"
+            ]
+          }
+        ]
+      },
+      "ReelInsight": {
+        "type": "object",
+        "properties": {
+          "reelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Reel."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "play"
+            ],
+            "description": "intro: the Game's Intro Reel; play: an uploaded Play Reel."
+          },
+          "own": {
+            "type": "boolean",
+            "description": "Uploaded by the caller."
+          },
+          "starts": {
+            "type": "integer",
+            "description": "Plays opened from this Reel."
+          },
+          "plays": {
+            "type": "integer",
+            "description": "Qualified Plays opened from this Reel."
+          },
+          "likes": {
+            "type": "integer",
+            "description": "Likes on this Reel."
+          }
+        },
+        "required": [
+          "reelId",
+          "kind",
+          "own",
+          "starts",
+          "plays",
+          "likes"
         ]
       },
       "ActionResults": {
@@ -4241,6 +4694,105 @@
             }
           }
         }
+      },
+      "delete": {
+        "operationId": "deleteGame",
+        "tags": [
+          "games"
+        ],
+        "summary": "Delete one of your Games or Drafts for good",
+        "description": "Irreversible: deletes the files, the Draft zip and every Reel video of the Game, and takes it off every list. The gameId is never used again. To take a Game offline for a while, use hideGame. Idempotent.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Game is deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedGame"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such Game for this Player.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "takedown_incomplete: recorded, but deleting files failed; retry the same call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/me/games": {
@@ -4400,7 +4952,7 @@
             }
           },
           "409": {
-            "description": "not_a_draft (publishing or published) or taken_down.",
+            "description": "not_a_draft (publishing or published), game_hidden or taken_down.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4410,7 +4962,7 @@
             }
           },
           "422": {
-            "description": "A check failed; `problems` lists each: package_too_large, package_too_many_files, package_invalid_zip, package_invalid_path, index_html_missing, manifest_missing, manifest_invalid, manifest_not_portrait, external_url, inline_script, inline_style, data_url, blob_url.",
+            "description": "A check failed; `problems` lists each: package_too_large, package_too_many_files, package_invalid_zip, package_invalid_path, index_html_missing, script_missing, manifest_missing, manifest_invalid, manifest_not_portrait, external_url, inline_script, inline_style, data_url, blob_url.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4532,7 +5084,7 @@
             }
           },
           "409": {
-            "description": "not_a_draft (publishing or published) or taken_down.",
+            "description": "not_a_draft (publishing or published), game_hidden or taken_down.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4664,7 +5216,7 @@
             }
           },
           "409": {
-            "description": "not_a_draft (publishing or published) or taken_down.",
+            "description": "not_a_draft (publishing or published), game_hidden or taken_down.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5241,7 +5793,7 @@
             }
           },
           "409": {
-            "description": "package_missing, video_missing, poster_missing, publish_in_progress (retry) or taken_down.",
+            "description": "package_missing, video_missing, poster_missing, publish_in_progress (retry), game_hidden or taken_down.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5251,7 +5803,7 @@
             }
           },
           "422": {
-            "description": "A check failed; `problems` lists each: package_too_large, package_too_many_files, package_invalid_zip, package_invalid_path, index_html_missing, manifest_missing, manifest_invalid, manifest_not_portrait, external_url, inline_script, inline_style, data_url, blob_url.",
+            "description": "A check failed; `problems` lists each: package_too_large, package_too_many_files, package_invalid_zip, package_invalid_path, index_html_missing, script_missing, manifest_missing, manifest_invalid, manifest_not_portrait, external_url, inline_script, inline_style, data_url, blob_url.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6550,6 +7102,108 @@
           },
           "429": {
             "description": "rate_limited: too many comments today; see resetAt and Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/comments": {
+      "get": {
+        "operationId": "listReceivedComments",
+        "tags": [
+          "comments"
+        ],
+        "summary": "Comments on the signed-in Creator's own Games, newest first",
+        "description": "All of the caller's Games together, hidden ones too; `gameId` keeps one of them. 30 per page; pass nextCursor as cursor for the next page. Another Creator's gameId gives an empty page. Removed comments and comments by banned or deleted accounts are left out.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": false,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "nextCursor of the last page."
+            },
+            "required": false,
+            "description": "nextCursor of the last page.",
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of comments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedCommentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId or cursor is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest has no Games.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10772,6 +11426,764 @@
           },
           "502": {
             "description": "upstream_unavailable: a dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{gameId}/hidden": {
+      "put": {
+        "operationId": "hideGame",
+        "tags": [
+          "games"
+        ],
+        "summary": "Hide one of your published Games: off the Feed, its Share URL and play",
+        "description": "Reversible with unhideGame: its Reels, plays, likes, comments and Player progress are kept. Idempotent.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Game is hidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameVisibility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such Game for this Player.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "not_published: it is a Draft; taken_down: an admin took it down.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "takedown_incomplete: recorded, but moving files failed; retry the same call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unhideGame",
+        "tags": [
+          "games"
+        ],
+        "summary": "Show a Game you hid again",
+        "description": "Undoes hideGame. A Game an admin took down stays down. Idempotent.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Game is not hidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameVisibility"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such Game for this Player.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "not_published: it is a Draft; taken_down: an admin took it down.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "restore_incomplete: recorded, but moving files failed; retry the same call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/reels": {
+      "get": {
+        "operationId": "listMyReels",
+        "tags": [
+          "reels"
+        ],
+        "summary": "The signed-in Player's Intro Reels and Play Reels, newest first",
+        "description": "At most the 200 newest, with how each one does; `gameId` keeps the Reels of one Game.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": false,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Reels.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReels"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: WorkOS or another dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{gameId}/intro": {
+      "put": {
+        "operationId": "setIntroReel",
+        "tags": [
+          "reels"
+        ],
+        "summary": "Make one of your published Play Reels the Game's Intro Reel",
+        "description": "Replaces the promo video of a published Game: upload the new video with createPlayReel, publish it, then call this. The earlier Intro Reel becomes a Play Reel and keeps its likes; it stays in the Feed until you delete it with deletePlayReel. Reversible and idempotent.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reelId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The Reel."
+                  }
+                },
+                "required": [
+                  "reelId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The Reel is the Intro Reel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntroReelChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId or reelId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such Game for this Player, or no Reel of theirs on it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "not_published (a Draft), reel_not_ready (publish the Reel first), game_hidden or taken_down.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: WorkOS or another dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reels/{reelId}": {
+      "delete": {
+        "operationId": "deletePlayReel",
+        "tags": [
+          "reels"
+        ],
+        "summary": "Delete one of your Play Reels for good",
+        "description": "Irreversible: deletes the video, its poster and its likes. The Game keeps the plays it brought. An Intro Reel cannot be deleted: make another Reel the Intro Reel first with setIntroReel.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The Reel."
+            },
+            "required": true,
+            "description": "The Reel.",
+            "name": "reelId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Reel is deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedReel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the reelId is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no Play Reel with this id belongs to this Player.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "taken_down: an admin took the Reel down, so it is kept on the record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: WorkOS or another dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/insights": {
+      "get": {
+        "operationId": "getMyInsights",
+        "tags": [
+          "games"
+        ],
+        "summary": "How the signed-in Creator's published Games do, together and one by one",
+        "description": "Live counts for at most the 200 newest published Games; `totals` sums those.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 28,
+              "description": "How many UTC days back, today included, at most 90."
+            },
+            "required": false,
+            "description": "How many UTC days back, today included, at most 90.",
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The numbers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: days is out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: WorkOS or another dependency is unreachable; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{gameId}/insights": {
+      "get": {
+        "operationId": "getGameInsights",
+        "tags": [
+          "games"
+        ],
+        "summary": "How one of your published Games does, by day and by Reel",
+        "description": "`reels` holds at most 100 listed Reels of the Game, most played first, including Play Reels other Players uploaded.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z2-7]{10,12}$",
+              "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+              "example": "k3v7q2mxabpd"
+            },
+            "required": true,
+            "description": "10-12 random lowercase base32 characters, fixed for the life of the Game.",
+            "name": "gameId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 28,
+              "description": "How many UTC days back, today included, at most 90."
+            },
+            "required": false,
+            "description": "How many UTC days back, today included, at most 90.",
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The numbers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request: the gameId is malformed or days is out of range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "not_signed_in, invalid_token or invalid_api_key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_banned, or guest_not_allowed: a guest publishes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such published Game for this Player.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error: the API failed; retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "upstream_unavailable: WorkOS or another dependency is unreachable; retry later.",
             "content": {
               "application/json": {
                 "schema": {

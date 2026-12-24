@@ -68,6 +68,19 @@ Commands:
   games list             Print your Games and Drafts, newest first
   games show <gameId>    Print one of your Games (a Draft includes its upload URLs; a published
                          Game includes dataUse)
+  games insights [gameId] [--days <n>]
+                         Print how your published Games do: Qualified Plays in total, in the last
+                         <n> UTC days (default 28, at most 90) and by day, likes, comments,
+                         bookmarks and followers; with a gameId, that Game with each of its Reels
+  games hide <gameId>    Take your published Game offline: off the Feed, its Share URL and play.
+                         Everything is kept
+  games unhide <gameId>  Put a Game you hid online again
+  games set-intro <gameId> <reelId>
+                         Make your published Play Reel the Game's Intro Reel; the earlier one
+                         stays as a Play Reel. Prints previousReelId
+  games delete <gameId> --yes
+                         Delete your Game or Draft for good, with its files and every Reel of it.
+                         Cannot be undone; games hide can
   games player <gameId>  Print the signed-in Player as the Game sees them: a per-Game id and a name
   games rounds end <gameId> <score> [--leaderboard <key>] [--top <n>] [--around <n>]
                          End a Round as the signed-in Player: record the score and print the
@@ -159,10 +172,17 @@ Commands:
                          (no sign-in needed)
   reels download <reelId> video|poster --out <file>
                          Save a listed Reel's MP4 or poster JPEG (no sign-in needed)
-  reels publish <gameId> --video <file> [--poster <file>]
+  reels mine [--game-id <id>]
+                         Print your Intro Reels and Play Reels, newest first, with starts, plays
+                         and likes of each
+  reels delete <reelId> --yes
+                         Delete your Play Reel for good. Cannot be undone; the Game keeps the
+                         plays it brought. Replace an Intro Reel first (games set-intro)
+  reels publish <gameId> --video <file> [--poster <file>] [--intro]
                          Upload a Play Reel (your gameplay recording) for a published Game and
                          publish it into the Feed; same video and poster rules (and ffmpeg
-                         conversion) as the Intro Reel. Prints reelId, gameId and shareUrl
+                         conversion) as the Intro Reel. Prints reelId, gameId and shareUrl.
+                         --intro also makes it the Intro Reel of your own Game
   reels like <reelId>    Like a Reel as the signed-in Player; prints liked and likeCount
   reels unlike <reelId>  Take the like back
   reels report <reelId> --reason spam|sexual|violent|hateful|illegal|other [--note <text>]
@@ -170,11 +190,14 @@ Commands:
   comments list <gameId> [--cursor <cursor>]
                          Print a page of a Game's comments, newest first, with count and
                          nextCursor (no sign-in needed)
+  comments received [--game-id <id>] [--cursor <cursor>]
+                         Print the comments on your own Games, newest first, hidden Games too
   comments post <gameId> --body <text>
                          Comment on a Game (signed-in Players, not guests; 1-500 characters;
                          at most 30 in 24 hours)
   comments remove <commentId>
-                         Remove a comment: yours, one on your Game, or any as an admin
+                         Remove a comment: yours, one on your Game, or any as an admin.
+                         Cannot be undone
   comments report <commentId> --reason spam|sexual|violent|hateful|illegal|other [--note <text>]
                          Report a comment to the admins (signed-in Players and guests; once each)
   players block <playerId>

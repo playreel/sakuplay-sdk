@@ -4,6 +4,7 @@ export type ProblemCode =
   | 'package_invalid_zip'
   | 'package_invalid_path'
   | 'index_html_missing'
+  | 'script_missing'
   | 'manifest_missing'
   | 'manifest_invalid'
   | 'manifest_not_portrait'

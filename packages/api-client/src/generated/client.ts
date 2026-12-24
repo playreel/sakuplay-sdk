@@ -22,24 +22,31 @@ import type {
   CreatedGuest,
   CreatorFollow,
   CreatorProfile,
+  DeletedGame,
+  DeletedReel,
   DeviceAuthorization,
   FeedPage,
   FollowingPage,
   Game,
   GameBookmark,
   GameDraft,
+  GameInsights,
   GameLaunch,
   GamePlayer,
   GameSave,
   GameShare,
   GameStats,
+  GameVisibility,
   Genres,
   GuestMerged,
+  IntroReelChange,
   Leaderboard,
   LikedReels,
   MyApiKeys,
   MyBlocks,
   MyGames,
+  MyInsights,
+  MyReels,
   OpenCommentReports,
   OpenReports,
   PlayReelDraft,
@@ -48,6 +55,7 @@ import type {
   PublishedGame,
   PublishedPlayReel,
   Purge,
+  ReceivedCommentPage,
   RecordedPlay,
   ReelLike,
   RemovedComment,
@@ -138,9 +146,25 @@ export interface Client {
    */
   deleteCollection(request: DeleteCollectionRequest, options?: RequestOptions): Promise<DeleteCollectionResponse>;
   /**
+   * Delete one of your Games or Drafts for good
+   *
+   * Irreversible: deletes the files, the Draft zip and every Reel video of the
+   * Game, and takes it off every list. The gameId is never used again. To take
+   * a Game offline for a while, use hideGame. Idempotent.
+   */
+  deleteGame(request: DeleteGameRequest, options?: RequestOptions): Promise<DeleteGameResponse>;
+  /**
    * Delete the signed-in Player account
    */
   deleteMe(request: DeleteMeRequest, options?: RequestOptions): Promise<DeleteMeResponse>;
+  /**
+   * Delete one of your Play Reels for good
+   *
+   * Irreversible: deletes the video, its poster and its likes. The Game keeps
+   * the plays it brought. An Intro Reel cannot be deleted: make another Reel
+   * the Intro Reel first with setIntroReel.
+   */
+  deletePlayReel(request: DeletePlayReelRequest, options?: RequestOptions): Promise<DeletePlayReelResponse>;
   /**
    * Admins only: close a comment report and keep the comment
    *
@@ -197,6 +221,13 @@ export interface Client {
    */
   getGame(request: GetGameRequest, options?: RequestOptions): Promise<GetGameResponse>;
   /**
+   * How one of your published Games does, by day and by Reel
+   *
+   * `reels` holds at most 100 listed Reels of the Game, most played first,
+   * including Play Reels other Players uploaded.
+   */
+  getGameInsights(request: GetGameInsightsRequest, options?: RequestOptions): Promise<GetGameInsightsResponse>;
+  /**
    * The signed-in Player as this Game sees them: a per-Game id and a name
    */
   getGamePlayer(request: GetGamePlayerRequest, options?: RequestOptions): Promise<GetGamePlayerResponse>;
@@ -220,11 +251,25 @@ export interface Client {
    */
   getMe(request?: GetMeRequest, options?: RequestOptions): Promise<GetMeResponse>;
   /**
+   * How the signed-in Creator's published Games do, together and one by one
+   *
+   * Live counts for at most the 200 newest published Games; `totals` sums
+   * those.
+   */
+  getMyInsights(request?: GetMyInsightsRequest, options?: RequestOptions): Promise<GetMyInsightsResponse>;
+  /**
    * The signed-in Player's counters (Manifest `data.stats`) for this Game
    *
    * Kept per Player and Game in the PlayerGameDO, the same on every device.
    */
   getStats(request: GetStatsRequest, options?: RequestOptions): Promise<GetStatsResponse>;
+  /**
+   * Hide one of your published Games: off the Feed, its Share URL and play
+   *
+   * Reversible with unhideGame: its Reels, plays, likes, comments and Player
+   * progress are kept. Idempotent.
+   */
+  hideGame(request: HideGameRequest, options?: RequestOptions): Promise<HideGameResponse>;
   /**
    * Add to one of the signed-in Player's counters
    *
@@ -321,6 +366,22 @@ export interface Client {
    * For a Host to draw its like buttons over a Feed page.
    */
   listMyLikes(request: ListMyLikesRequest, options?: RequestOptions): Promise<ListMyLikesResponse>;
+  /**
+   * The signed-in Player's Intro Reels and Play Reels, newest first
+   *
+   * At most the 200 newest, with how each one does; `gameId` keeps the Reels of
+   * one Game.
+   */
+  listMyReels(request?: ListMyReelsRequest, options?: RequestOptions): Promise<ListMyReelsResponse>;
+  /**
+   * Comments on the signed-in Creator's own Games, newest first
+   *
+   * All of the caller's Games together, hidden ones too; `gameId` keeps one of
+   * them. 30 per page; pass nextCursor as cursor for the next page. Another
+   * Creator's gameId gives an empty page. Removed comments and comments by
+   * banned or deleted accounts are left out.
+   */
+  listReceivedComments(request?: ListReceivedCommentsRequest, options?: RequestOptions): Promise<ListReceivedCommentsResponse>;
   /**
    * Admins only: open reports, oldest first
    *
@@ -455,6 +516,15 @@ export interface Client {
    */
   searchGames(request?: SearchGamesRequest, options?: RequestOptions): Promise<SearchGamesResponse>;
   /**
+   * Make one of your published Play Reels the Game's Intro Reel
+   *
+   * Replaces the promo video of a published Game: upload the new video with
+   * createPlayReel, publish it, then call this. The earlier Intro Reel becomes
+   * a Play Reel and keeps its likes; it stays in the Feed until you delete it
+   * with deletePlayReel. Reversible and idempotent.
+   */
+  setIntroReel(request: SetIntroReelRequest, options?: RequestOptions): Promise<SetIntroReelResponse>;
+  /**
    * Start a WorkOS AuthKit sign-in in the browser (authorization code + PKCE)
    *
    * For public clients (the apps, `sakuplay login --browser`). Open
@@ -531,6 +601,12 @@ export interface Client {
    */
   unfollowCreator(request: UnfollowCreatorRequest, options?: RequestOptions): Promise<UnfollowCreatorResponse>;
   /**
+   * Show a Game you hid again
+   *
+   * Undoes hideGame. A Game an admin took down stays down. Idempotent.
+   */
+  unhideGame(request: UnhideGameRequest, options?: RequestOptions): Promise<UnhideGameResponse>;
+  /**
    * Take back a like on a Reel
    *
    * Signed-in Players only; idempotent. The Feed shows the new count within
@@ -572,7 +648,9 @@ export function bind(transport: Transport): Client {
     createPlayReel: (request, options) => transport.send(CreatePlayReelOperation, request, options),
     deleteAvatar: (request, options) => transport.send(DeleteAvatarOperation, request, options),
     deleteCollection: (request, options) => transport.send(DeleteCollectionOperation, request, options),
+    deleteGame: (request, options) => transport.send(DeleteGameOperation, request, options),
     deleteMe: (request, options) => transport.send(DeleteMeOperation, request, options),
+    deletePlayReel: (request, options) => transport.send(DeletePlayReelOperation, request, options),
     dismissCommentReport: (request, options) => transport.send(DismissCommentReportOperation, request, options),
     dismissReport: (request, options) => transport.send(DismissReportOperation, request, options),
     endRound: (request, options) => transport.send(EndRoundOperation, request, options),
@@ -581,11 +659,14 @@ export function bind(transport: Transport): Client {
     getCreator: (request, options) => transport.send(GetCreatorOperation, request, options),
     getFeed: (request, options) => transport.send(GetFeedOperation, request, options),
     getGame: (request, options) => transport.send(GetGameOperation, request, options),
+    getGameInsights: (request, options) => transport.send(GetGameInsightsOperation, request, options),
     getGamePlayer: (request, options) => transport.send(GetGamePlayerOperation, request, options),
     getGameShare: (request, options) => transport.send(GetGameShareOperation, request, options),
     getLeaderboard: (request, options) => transport.send(GetLeaderboardOperation, request, options),
     getMe: (request, options) => transport.send(GetMeOperation, request, options),
+    getMyInsights: (request, options) => transport.send(GetMyInsightsOperation, request, options),
     getStats: (request, options) => transport.send(GetStatsOperation, request, options),
+    hideGame: (request, options) => transport.send(HideGameOperation, request, options),
     incrementStat: (request, options) => transport.send(IncrementStatOperation, request, options),
     launchGame: (request, options) => transport.send(LaunchGameOperation, request, options),
     likeReel: (request, options) => transport.send(LikeReelOperation, request, options),
@@ -600,6 +681,8 @@ export function bind(transport: Transport): Client {
     listMyFollowing: (request, options) => transport.send(ListMyFollowingOperation, request, options),
     listMyGames: (request, options) => transport.send(ListMyGamesOperation, request, options),
     listMyLikes: (request, options) => transport.send(ListMyLikesOperation, request, options),
+    listMyReels: (request, options) => transport.send(ListMyReelsOperation, request, options),
+    listReceivedComments: (request, options) => transport.send(ListReceivedCommentsOperation, request, options),
     listReports: (request, options) => transport.send(ListReportsOperation, request, options),
     loadSave: (request, options) => transport.send(LoadSaveOperation, request, options),
     mergeGuest: (request, options) => transport.send(MergeGuestOperation, request, options),
@@ -619,6 +702,7 @@ export function bind(transport: Transport): Client {
     restoreReel: (request, options) => transport.send(RestoreReelOperation, request, options),
     revokeApiKey: (request, options) => transport.send(RevokeApiKeyOperation, request, options),
     searchGames: (request, options) => transport.send(SearchGamesOperation, request, options),
+    setIntroReel: (request, options) => transport.send(SetIntroReelOperation, request, options),
     startAuthorization: (request, options) => transport.send(StartAuthorizationOperation, request, options),
     startDeviceAuthorization: (request, options) => transport.send(StartDeviceAuthorizationOperation, request, options),
     submitScore: (request, options) => transport.send(SubmitScoreOperation, request, options),
@@ -629,6 +713,7 @@ export function bind(transport: Transport): Client {
     unblockPlayer: (request, options) => transport.send(UnblockPlayerOperation, request, options),
     unbookmarkGame: (request, options) => transport.send(UnbookmarkGameOperation, request, options),
     unfollowCreator: (request, options) => transport.send(UnfollowCreatorOperation, request, options),
+    unhideGame: (request, options) => transport.send(UnhideGameOperation, request, options),
     unlikeReel: (request, options) => transport.send(UnlikeReelOperation, request, options),
     updateMe: (request, options) => transport.send(UpdateMeOperation, request, options),
     writeSave: (request, options) => transport.send(WriteSaveOperation, request, options),
@@ -718,6 +803,15 @@ export interface DeleteCollectionResponse {
   deleted: true;
 }
 
+export interface DeleteGameRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
+export type DeleteGameResponse = DeletedGame;
+
 export interface DeleteMeRequest {
   confirmation: "delete";
 }
@@ -725,6 +819,15 @@ export interface DeleteMeRequest {
 export interface DeleteMeResponse {
   deleted: boolean;
 }
+
+export interface DeletePlayReelRequest {
+  /**
+   * The Reel.
+   */
+  reelId: string;
+}
+
+export type DeletePlayReelResponse = DeletedReel;
 
 export interface DismissCommentReportRequest {
   /**
@@ -831,6 +934,19 @@ export interface GetGameRequest {
 
 export type GetGameResponse = Game;
 
+export interface GetGameInsightsRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * How many UTC days back, today included, at most 90.
+   */
+  days?: number;
+}
+
+export type GetGameInsightsResponse = GameInsights;
+
 export interface GetGamePlayerRequest {
   /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
@@ -889,6 +1005,15 @@ export interface GetMeRequest {}
 
 export type GetMeResponse = Player;
 
+export interface GetMyInsightsRequest {
+  /**
+   * How many UTC days back, today included, at most 90.
+   */
+  days?: number;
+}
+
+export type GetMyInsightsResponse = MyInsights;
+
 export interface GetStatsRequest {
   /**
    * 10-12 random lowercase base32 characters, fixed for the life of the Game.
@@ -897,6 +1022,15 @@ export interface GetStatsRequest {
 }
 
 export type GetStatsResponse = GameStats;
+
+export interface HideGameRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
+export type HideGameResponse = GameVisibility;
 
 export interface IncrementStatRequest {
   /**
@@ -1025,6 +1159,28 @@ export interface ListMyLikesRequest {
 }
 
 export type ListMyLikesResponse = LikedReels;
+
+export interface ListMyReelsRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId?: string;
+}
+
+export type ListMyReelsResponse = MyReels;
+
+export interface ListReceivedCommentsRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId?: string;
+  /**
+   * nextCursor of the last page.
+   */
+  cursor?: string;
+}
+
+export type ListReceivedCommentsResponse = ReceivedCommentPage;
 
 export interface ListReportsRequest {}
 
@@ -1221,6 +1377,19 @@ export interface SearchGamesRequest {
 
 export type SearchGamesResponse = CatalogPage;
 
+export interface SetIntroReelRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+  /**
+   * The Reel.
+   */
+  reelId: string;
+}
+
+export type SetIntroReelResponse = IntroReelChange;
+
 export interface StartAuthorizationRequest {
   /**
    * BASE64URL(SHA-256(code verifier)), S256.
@@ -1331,6 +1500,15 @@ export interface UnfollowCreatorRequest {
 
 export type UnfollowCreatorResponse = CreatorFollow;
 
+export interface UnhideGameRequest {
+  /**
+   * 10-12 random lowercase base32 characters, fixed for the life of the Game.
+   */
+  gameId: string;
+}
+
+export type UnhideGameResponse = GameVisibility;
+
 export interface UnlikeReelRequest {
   /**
    * A Reel in the Feed.
@@ -1427,12 +1605,26 @@ const DeleteCollectionOperation: Operation = {
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
 
+const DeleteGameOperation: Operation = {
+  method: "DELETE",
+  route: "/games/{gameId}",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
 const DeleteMeOperation: Operation = {
   method: "DELETE",
   route: "/me",
   body: "flat",
   response: null,
   errors: { "401": true, "403": true, "500": true, "502": true },
+};
+
+const DeletePlayReelOperation: Operation = {
+  method: "DELETE",
+  route: "/reels/{reelId}",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "500": true, "502": true },
 };
 
 const DismissCommentReportOperation: Operation = {
@@ -1494,6 +1686,14 @@ const GetGameOperation: Operation = {
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
 
+const GetGameInsightsOperation: Operation = {
+  method: "GET",
+  route: "/games/{gameId}/insights",
+  query: { days: "days" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
 const GetGamePlayerOperation: Operation = {
   method: "GET",
   route: "/games/{gameId}/player",
@@ -1523,11 +1723,26 @@ const GetMeOperation: Operation = {
   errors: { "401": true, "403": true, "500": true, "502": true },
 };
 
+const GetMyInsightsOperation: Operation = {
+  method: "GET",
+  route: "/me/insights",
+  query: { days: "days" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
 const GetStatsOperation: Operation = {
   method: "GET",
   route: "/games/{gameId}/stats",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "422": true, "429": true, "500": true, "502": true },
+};
+
+const HideGameOperation: Operation = {
+  method: "PUT",
+  route: "/games/{gameId}/hidden",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "500": true, "502": true },
 };
 
 const IncrementStatOperation: Operation = {
@@ -1630,6 +1845,22 @@ const ListMyLikesOperation: Operation = {
   method: "GET",
   route: "/me/likes",
   query: { reelIds: "reelIds" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
+const ListMyReelsOperation: Operation = {
+  method: "GET",
+  route: "/me/reels",
+  query: { gameId: "gameId" },
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+};
+
+const ListReceivedCommentsOperation: Operation = {
+  method: "GET",
+  route: "/me/comments",
+  query: { gameId: "gameId", cursor: "cursor" },
   response: null,
   errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
 };
@@ -1778,6 +2009,14 @@ const SearchGamesOperation: Operation = {
   errors: { "400": true, "500": true, "502": true },
 };
 
+const SetIntroReelOperation: Operation = {
+  method: "PUT",
+  route: "/games/{gameId}/intro",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "500": true, "502": true },
+};
+
 const StartAuthorizationOperation: Operation = {
   method: "POST",
   route: "/auth/authorize",
@@ -1851,6 +2090,13 @@ const UnfollowCreatorOperation: Operation = {
   route: "/creators/{playerId}/follow",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const UnhideGameOperation: Operation = {
+  method: "DELETE",
+  route: "/games/{gameId}/hidden",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "500": true, "502": true },
 };
 
 const UnlikeReelOperation: Operation = {

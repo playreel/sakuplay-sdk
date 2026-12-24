@@ -5,6 +5,7 @@ import { formatBytes, limits } from './limits.js';
 import type { Manifest } from './manifest.js';
 import { manifestPath, parseManifest } from './manifest.js';
 import { isSafePackagePath } from './path-safety.js';
+import { findMissingScripts } from './missing-scripts.js';
 import { matchesPreload, preloadDirectory } from './preload.js';
 import type { Problem } from './problem.js';
 import { problem } from './problem.js';
@@ -75,6 +76,7 @@ export function reviewPackage(files: readonly PackageFile[]): PackageReview {
       problem('index_html_missing', `The Game Package needs ${indexPath} at its root.`),
     );
   }
+  problems.push(...findMissingScripts(files, indexPath));
   const manifest = manifestOf(files);
   if (!manifest.ok) problems.push(...manifest.problems);
   if (manifest.ok) {
