@@ -41,7 +41,7 @@ Cursor and other clients that read an `mcpServers` JSON file (`.cursor/mcp.json`
 }
 ```
 
-Use absolute paths in JSON and TOML files; they don't expand `~` or `$HOME`. If `sakuplay` isn't on `PATH`, use `npx` as the command with `["--yes", "--package=https://sakuplay.app/cli/sakuplay-cli-0.1.0.tgz", "sakuplay", "mcp"]` as its arguments. A newly added server usually loads in the agent's next session.
+Use absolute paths in JSON and TOML files; they don't expand `~` or `$HOME`. If `sakuplay` isn't on `PATH`, use `npx` as the command with `["--yes", "--package=https://sakuplay.app/cli/sakuplay-cli-0.2.0.tgz", "sakuplay", "mcp"]` as its arguments. A newly added server usually loads in the agent's next session.
 
 ## Tools
 
