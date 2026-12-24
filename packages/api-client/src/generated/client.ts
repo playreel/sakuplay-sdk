@@ -1955,7 +1955,7 @@ const PushActionsOperation: Operation = {
   route: "/me/actions",
   body: "flat",
   response: null,
-  errors: { "400": true, "401": true, "403": true, "500": true, "502": true },
+  errors: { "400": true, "401": true, "403": true, "429": true, "500": true, "502": true },
 };
 
 const PutCollectionOperation: Operation = {
