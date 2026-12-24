@@ -1,6 +1,6 @@
 # SakuPlay Game SDK
 
-Once the package is released, install it in your Game project with `npm install @sakuplay/game-sdk`. Import the ESM entry in your bundler and ship its output in the Game Package. The package includes TypeScript declarations.
+Install it in your Game project with `npm install @sakuplay/game-sdk`. Import the ESM entry in your bundler and ship its output in the Game Package. The package includes TypeScript declarations.
 
 For a Game without a bundler, run `npx sakuplay games sdk update ./game`, where `./game` contains `index.html` and `sakuplay.json`. Load the script ahead of your Game code with `<script src="generated/sakuplay-sdk.js"></script>`. The script provides `window.sakuplay` and `window.SakuPlayError`. If you need the script from the SDK npm package, its export is `@sakuplay/game-sdk/global`.
 

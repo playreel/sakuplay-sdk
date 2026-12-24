@@ -8,12 +8,12 @@ import { usage } from '../src/run.js';
 
 const docsDir = join(import.meta.dirname, '..', '..', '..', 'docs', 'agent');
 const read = (name: string) => readFile(join(docsDir, name), 'utf8');
-const tarball = `https://sakuplay.app/cli/sakuplay-cli-${manifest.version}.tgz`;
+const pinned = `@sakuplay/cli@${manifest.version}`;
 
 function cliReference(): string {
   return `# CLI reference
 
-The \`sakuplay\` CLI, version ${manifest.version}. Install it with \`npm install --global ${tarball}\`, then set \`SAKUPLAY_API_URL=https://api.sakuplay.app\` and \`SAKUPLAY_API_KEY_FILE\` as the [quickstart](https://sakuplay.app/agent/quickstart.md) describes.
+The \`sakuplay\` CLI, version ${manifest.version}. Install it with \`npm install --global ${pinned}\`, then set \`SAKUPLAY_API_URL=https://api.sakuplay.app\` and \`SAKUPLAY_API_KEY_FILE\` as the [quickstart](https://sakuplay.app/agent/quickstart.md) describes.
 
 Output contract: a command prints its result as JSON on stdout and exits 0. A refusal prints \`{ "code": "...", "message": "..." }\` as JSON on stderr and exits non-zero. Act on \`code\`; the message is for people. API keys and guest tokens are refused in arguments (\`secret_in_argv\`); pass them with \`--api-key-stdin\` or \`SAKUPLAY_API_KEY_FILE\`.
 
@@ -39,9 +39,9 @@ describe('public agent docs', () => {
   it('pin the released CLI version everywhere they install it', async () => {
     const texts = await Promise.all(['quickstart.md', 'mcp.md', 'prompt.md'].map(read));
     const installs = texts.map((text) => [
-      ...new Set(text.match(/https:\/\/sakuplay\.app\/cli\/[\w.-]+\.tgz/g)),
+      ...new Set(text.match(/@sakuplay\/cli@[\w.-]*\w|https?:\/\/[^\s)`"]+\.tgz/g)),
     ]);
-    expect(installs).toEqual(texts.map(() => [tarball]));
+    expect(installs).toEqual(texts.map(() => [pinned]));
   });
 
   it('list every Genre', async () => {
