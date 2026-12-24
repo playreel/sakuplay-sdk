@@ -74,7 +74,7 @@ Commands:
                          Sign in through the browser instead (AuthKit, authorization code + PKCE);
                          listens for the redirect on http://127.0.0.1:<port>/callback (default: a
                          free port)
-  logout                 Remove the stored session
+  logout                 End the session and remove it
   account delete --yes   Permanently delete the signed-in account
   mcp                    Run the SakuPlay MCP server on stdio for your agent (Claude Code, Cursor,
                          Codex): lint, publish, Feed, profile and Game Data tools over this

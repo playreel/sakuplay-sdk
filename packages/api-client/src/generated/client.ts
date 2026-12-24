@@ -187,6 +187,14 @@ export interface Client {
    */
   endRound(request: EndRoundRequest, options?: RequestOptions): Promise<EndRoundResponse>;
   /**
+   * End a session for good
+   *
+   * Sign-out calls it with the refresh token it is about to forget. The refresh
+   * token stops working and the next browser sign-in asks for the account
+   * again. A session that already ended answers the same.
+   */
+  endSession(request: EndSessionRequest, options?: RequestOptions): Promise<EndSessionResponse>;
+  /**
    * Exchange an authorization code and its PKCE verifier for a session
    */
   exchangeAuthorizationCode(request: ExchangeAuthorizationCodeRequest, options?: RequestOptions): Promise<ExchangeAuthorizationCodeResponse>;
@@ -654,6 +662,7 @@ export function bind(transport: Transport): Client {
     dismissCommentReport: (request, options) => transport.send(DismissCommentReportOperation, request, options),
     dismissReport: (request, options) => transport.send(DismissReportOperation, request, options),
     endRound: (request, options) => transport.send(EndRoundOperation, request, options),
+    endSession: (request, options) => transport.send(EndSessionOperation, request, options),
     exchangeAuthorizationCode: (request, options) => transport.send(ExchangeAuthorizationCodeOperation, request, options),
     followCreator: (request, options) => transport.send(FollowCreatorOperation, request, options),
     getCreator: (request, options) => transport.send(GetCreatorOperation, request, options),
@@ -877,6 +886,14 @@ export interface EndRoundRequest {
 }
 
 export type EndRoundResponse = RoundResult;
+
+export interface EndSessionRequest {
+  refreshToken: string;
+}
+
+export interface EndSessionResponse {
+  ended: true;
+}
 
 export interface ExchangeAuthorizationCodeRequest {
   code: string;
@@ -1647,6 +1664,14 @@ const EndRoundOperation: Operation = {
   body: "flat",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "409": true, "413": true, "422": true, "429": true, "500": true, "502": true },
+};
+
+const EndSessionOperation: Operation = {
+  method: "POST",
+  route: "/auth/logout",
+  body: "flat",
+  response: null,
+  errors: { "400": true, "500": true, "502": true },
 };
 
 const ExchangeAuthorizationCodeOperation: Operation = {

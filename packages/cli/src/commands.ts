@@ -7,6 +7,7 @@ import { asPlayer, clientFor, resolveApiUrl, withBearer } from './api.js';
 import type { Io } from './io.js';
 import { CliRefusal } from './refusal.js';
 import { refusalFromResponse } from './uploads.js';
+import type { StoredSession } from './session-store.js';
 import { deleteSession, readSession, writeSession } from './session-store.js';
 
 const slowDownSeconds = 5;
@@ -90,8 +91,17 @@ export async function deleteAccount(io: Io, options: GlobalOptions, confirmed: b
   return { deleted: true };
 }
 
+async function endSession(io: Io, { apiUrl, refreshToken }: StoredSession): Promise<void> {
+  await clientFor(io, apiUrl)
+    .endSession({ refreshToken })
+    .catch(() => undefined);
+}
+
 export async function logout(io: Io): Promise<unknown> {
-  return { signedOut: await deleteSession(io.configDir) };
+  const session = await readSession(io.configDir).catch(() => undefined);
+  const signedOut = await deleteSession(io.configDir);
+  if (session) await endSession(io, session);
+  return { signedOut };
 }
 
 export function whoami(io: Io, options: GlobalOptions): Promise<unknown> {

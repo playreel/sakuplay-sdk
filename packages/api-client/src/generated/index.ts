@@ -37,6 +37,8 @@ export type {
   DismissReportResponse,
   EndRoundRequest,
   EndRoundResponse,
+  EndSessionRequest,
+  EndSessionResponse,
   ExchangeAuthorizationCodeRequest,
   ExchangeAuthorizationCodeResponse,
   FollowCreatorRequest,
