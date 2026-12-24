@@ -7,7 +7,7 @@ npx sakuplay --version
 npx sakuplay --help
 ```
 
-To install the CLI globally, run `npm install --global @sakuplay/cli`. To pin it for an agent, run `npx @sakuplay/cli@0.3.0 --version`.
+To install the CLI globally, run `npm install --global @sakuplay/cli`. To pin it for an agent, run `npx @sakuplay/cli@0.4.0 --version`.
 
 ## Check a Game Package
 
