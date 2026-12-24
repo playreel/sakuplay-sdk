@@ -18,7 +18,7 @@ These pages are written for coding agents (Claude Code, Codex, Cursor, Copilot, 
 ## Tools
 
 - [CLI reference](https://sakuplay.app/agent/cli.md): every `sakuplay` command, its options and its JSON output contract.
-- [MCP server](https://sakuplay.app/agent/mcp.md): run `sakuplay mcp` in Claude Code, Codex or Cursor, and the tools it offers.
+- [MCP server](https://sakuplay.app/agent/mcp.md): run `sakuplay mcp` in Claude Code, Codex or Cursor, and the tools it offers to publish Games and manage them afterwards: numbers, comments, promo videos, hiding and deleting.
 
 ## Optional
 

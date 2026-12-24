@@ -1,35 +1,11 @@
 import { genres } from '@sakuplay/game-lint';
 import type { Io } from './io.js';
+import { creatorTools } from './mcp-creator-tools.js';
+import type { Field, Tool } from './mcp-tool.js';
+import { annotationsOf, flags, gameId, maybe, s, text, whole } from './mcp-tool.js';
 import { previewTools } from './preview.js';
 import { toCliRefusal } from './refusal.js';
 import { run, usage } from './run.js';
-
-type Field = {
-  type: 'string' | 'integer' | 'boolean' | 'json';
-  description: string;
-  optional?: true;
-};
-
-interface Tool {
-  name: string;
-  description: string;
-  fields: Record<string, Field>;
-  argv?(args: Record<string, unknown>): string[];
-}
-
-const text = (description: string): Field => ({ type: 'string', description });
-const maybe = (field: Field): Field => ({ ...field, optional: true });
-const whole = (description: string): Field => ({ type: 'integer', description });
-
-const gameId = text('The Game id, e.g. k3v7q2mxabpd.');
-
-function flags(args: Record<string, unknown>, names: readonly string[]): string[] {
-  return names.flatMap((name) =>
-    args[name] === undefined ? [] : [`--${name}=${String(args[name])}`],
-  );
-}
-
-const s = (value: unknown) => String(value);
 
 export const creatorGuide = `SakuPlay is a vertical feed of short Reels; each Reel opens a playable HTML5 Game.
 
@@ -39,6 +15,13 @@ If you already have an HTML Game, call games_port with the source and a new outp
 2. Optional SDK (sdk: 1 in sakuplay.json): sakuplay.ready(), sakuplay.round.end({ score }), sakuplay.data.load()/save(), sakuplay.stats.increment(key, by), declared under "data" (save schema, stats counters, leaderboards).
 3. Run games_lint on the directory until it passes, and fix its warnings unless the flagged code never runs.
 4. Record a portrait Intro Reel (MP4, 5-60s, at most 720x1280 and 20MB) and run games_publish with the directory and the video. It prints the shareUrl.
+
+Manage what you published (only the signed-in Creator's own content):
+- See: games_list, games_insights (plays by day, likes, comments, bookmarks, followers), reels_mine, comments_received.
+- Promo video: reels_publish with intro: true uploads a new video and makes it the Intro Reel; games_set_intro switches between Reels.
+- Offline and back: games_hide and games_unhide.
+- Permanent: games_delete, reels_delete, comments_remove and account_delete cannot be undone. Ask the Creator before each one, then pass confirmation: "delete".
+- A published Game's title, text and code never change; publish a new Game instead.
 
 Sign-in: run \`sakuplay login\` in a terminal once, or set SAKUPLAY_API_KEY_FILE to a file holding an API key; these tools use it.
 
@@ -50,25 +33,30 @@ ${usage}`;
 export const mcpTools: readonly Tool[] = [
   {
     name: 'sakuplay_guide',
+    effect: 'read',
     description: 'How to make, check and publish a SakuPlay Game, and the full CLI reference.',
     fields: {},
     argv: () => [],
   },
   {
     name: 'whoami',
+    effect: 'read',
     description: 'The signed-in Player. Fails with not_signed_in until `sakuplay login`.',
     fields: {},
     argv: () => ['whoami'],
   },
   {
     name: 'account_delete',
-    description: 'Permanently delete the signed-in account after the Player confirms.',
+    effect: 'delete',
+    description:
+      'PERMANENT, cannot be undone: delete the signed-in account with all its Games. Only after the Creator confirms.',
     fields: { confirmation: text('Enter delete to confirm permanent account deletion.') },
     argv: (args) =>
       args.confirmation === 'delete' ? ['account', 'delete', '--yes'] : ['account', 'delete'],
   },
   {
     name: 'games_lint',
+    effect: 'read',
     description:
       'Run Static Review on a Game directory locally; lists every problem, plus warnings that do not fail it.',
     fields: { dir: text('Path to the Game directory.') },
@@ -76,6 +64,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_preview',
+    effect: 'write',
     description:
       'Start a local Game preview. Open the returned URL to play and produce diagnostic events.',
     fields: {
@@ -85,16 +74,19 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_preview_events',
+    effect: 'read',
     description: 'Drain up to 100 recent SDK, console, CSP and reload events from the preview.',
     fields: {},
   },
   {
     name: 'games_preview_stop',
+    effect: 'write',
     description: 'Stop the local Game preview.',
     fields: {},
   },
   {
     name: 'games_port',
+    effect: 'write',
     description:
       'Port a local HTML Game and return its changes, review items and Static Review results.',
     fields: {
@@ -117,6 +109,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_publish',
+    effect: 'write',
     description:
       'Zip a Game directory, upload it with its Intro Reel (and poster), and publish it. Prints gameId, shareUrl, gameUrl and reelId.',
     fields: {
@@ -135,24 +128,28 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_list',
+    effect: 'read',
     description: 'Your Games and Drafts, newest first.',
     fields: {},
     argv: () => ['games', 'list'],
   },
   {
     name: 'games_show',
+    effect: 'read',
     description: 'One of your Games.',
     fields: { gameId },
     argv: (args) => ['games', 'show', '--', s(args.gameId)],
   },
   {
     name: 'games_share',
+    effect: 'read',
     description: 'What the share page /g/<gameId> shows (no sign-in needed).',
     fields: { gameId },
     argv: (args) => ['games', 'share', '--', s(args.gameId)],
   },
   {
     name: 'games_search',
+    effect: 'read',
     description:
       'Listed Games whose title, description or Creator name holds the words, most played first (no sign-in needed).',
     fields: {
@@ -177,36 +174,42 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'collections_list',
+    effect: 'read',
     description: 'The published editor collections, in order, with their listed Games.',
     fields: {},
     argv: () => ['collections'],
   },
   {
     name: 'games_bookmark',
+    effect: 'write',
     description: 'Save a listed Game for the signed-in Player to come back to.',
     fields: { gameId },
     argv: (args) => ['games', 'bookmark', '--', s(args.gameId)],
   },
   {
     name: 'games_unbookmark',
+    effect: 'write',
     description: "Take a Game off the signed-in Player's saved list.",
     fields: { gameId },
     argv: (args) => ['games', 'unbookmark', '--', s(args.gameId)],
   },
   {
     name: 'players_follow',
+    effect: 'write',
     description: 'Follow a Creator as the signed-in Player.',
     fields: { playerId: text("The Creator's Player id (UUID).") },
     argv: (args) => ['players', 'follow', '--', s(args.playerId)],
   },
   {
     name: 'players_unfollow',
+    effect: 'write',
     description: 'Stop following a Creator.',
     fields: { playerId: text("The Creator's Player id (UUID).") },
     argv: (args) => ['players', 'unfollow', '--', s(args.playerId)],
   },
   {
     name: 'players_following',
+    effect: 'read',
     description: 'The Creators the signed-in Player follows, newest first.',
     fields: {
       limit: maybe(whole('Creators per page, at most 48.')),
@@ -216,6 +219,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_following',
+    effect: 'read',
     description: 'Listed Games by the Creators the signed-in Player follows, newest first.',
     fields: {
       limit: maybe(whole('Games per page, at most 48.')),
@@ -225,6 +229,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'actions_push',
+    effect: 'write',
     description:
       'Deliver up to 50 actions a Player took while offline. A like, saved Game, follow or block states the wanted end state; a comment, report or Play is stored once, so sending the same batch again changes nothing.',
     fields: {
@@ -236,6 +241,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_bookmarks',
+    effect: 'read',
     description: "The signed-in Player's saved Games, newest first.",
     fields: {
       limit: maybe(whole('Games per page, at most 48.')),
@@ -245,22 +251,15 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_poster',
-    description: "Replace a published Game's poster with a JPEG.",
+    effect: 'overwrite',
+    description:
+      "Upload only the poster (a JPEG) of a Draft's Intro Reel. For a published Game, use reels_publish with intro.",
     fields: { gameId, file: text('Path to the JPEG.') },
     argv: (args) => ['games', 'poster', '--', s(args.gameId), s(args.file)],
   },
   {
-    name: 'reels_publish',
-    description: 'Upload a Play Reel (a gameplay recording) for a published Game.',
-    fields: {
-      gameId,
-      video: text('Path to the video.'),
-      poster: maybe(text('Path to a JPEG poster.')),
-    },
-    argv: (args) => [...flags(args, ['video', 'poster']), 'reels', 'publish', '--', s(args.gameId)],
-  },
-  {
     name: 'feed',
+    effect: 'read',
     description: 'One page of the Feed (no sign-in needed).',
     fields: {
       limit: maybe(whole('Reels per page, at most 30.')),
@@ -273,6 +272,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'genres',
+    effect: 'read',
     description:
       'Every Genre a Game can declare, with its count of listed Games (0 when none yet).',
     fields: {},
@@ -280,30 +280,35 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'creators_show',
+    effect: 'read',
     description: 'A Creator Profile: name, bio and published Games.',
     fields: { playerId: text('The Creator Player id.') },
     argv: (args) => ['creators', 'show', '--', s(args.playerId)],
   },
   {
     name: 'profile_set_name',
+    effect: 'overwrite',
     description: 'Set your display name (1-20 characters).',
     fields: { name: text('The display name.') },
     argv: (args) => ['profile', 'set-name', '--', s(args.name)],
   },
   {
     name: 'profile_set_bio',
+    effect: 'overwrite',
     description: 'Set the bio on your Creator Profile (at most 300 characters).',
     fields: { bio: text('The bio.') },
     argv: (args) => ['profile', 'set-bio', '--', s(args.bio)],
   },
   {
     name: 'profile_set_avatar',
+    effect: 'overwrite',
     description: 'Set your avatar from a square JPEG of at most 100KB.',
     fields: { file: text('Path to the JPEG.') },
     argv: (args) => ['profile', 'set-avatar', '--', s(args.file)],
   },
   {
     name: 'games_scores_top',
+    effect: 'read',
     description: 'A leaderboard page of a Game.',
     fields: {
       gameId,
@@ -311,9 +316,10 @@ export const mcpTools: readonly Tool[] = [
       limit: maybe(whole('Entries, at most 100.')),
       start: maybe(whole('First rank.')),
       range: maybe(text('global or around.')),
+      period: maybe(text('all (default), day, week or month.')),
     },
     argv: (args) => [
-      ...flags(args, ['limit', 'start', 'range']),
+      ...flags(args, ['limit', 'start', 'range', 'period']),
       'games',
       'scores',
       'top',
@@ -324,12 +330,14 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_data_load',
+    effect: 'read',
     description: "The signed-in Player's Save for a Game.",
     fields: { gameId },
     argv: (args) => ['games', 'data', 'load', '--', s(args.gameId)],
   },
   {
     name: 'games_data_save',
+    effect: 'overwrite',
     description: "Replace the signed-in Player's Save; the API checks it against the Manifest.",
     fields: { gameId, data: { type: 'json', description: 'The Save, any JSON value.' } },
     argv: (args) => [
@@ -343,6 +351,7 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_data_sync',
+    effect: 'overwrite',
     description:
       "Exchange one device's Game Data changes with the signed-in Player's account. A numbered batch takes its sequence once, parts the Manifest refuses come back under batch.refused, and the last Save the account accepts wins.",
     fields: {
@@ -365,12 +374,14 @@ export const mcpTools: readonly Tool[] = [
   },
   {
     name: 'games_stats_show',
+    effect: 'read',
     description: "The signed-in Player's counters (Manifest data.stats) for a Game.",
     fields: { gameId },
     argv: (args) => ['games', 'stats', 'show', '--', s(args.gameId)],
   },
   {
     name: 'games_stats_add',
+    effect: 'write',
     description: 'Add to one of the signed-in Player counters.',
     fields: { gameId, key: text('The counter key.'), by: maybe(whole('How much; default 1.')) },
     argv: (args) => [
@@ -383,6 +394,7 @@ export const mcpTools: readonly Tool[] = [
       s(args.key),
     ],
   },
+  ...creatorTools,
 ];
 
 function inputSchema(fields: Record<string, Field>) {
@@ -438,6 +450,14 @@ async function callTool(
   const given = (typeof args === 'object' && args !== null ? args : {}) as Record<string, unknown>;
   const problem = argumentProblem(tool, given);
   if (problem) return failed(problem);
+  if (tool.effect === 'delete' && given.confirmation !== 'delete') {
+    return failed(
+      JSON.stringify({
+        code: 'confirmation_required',
+        message: `${tool.name} cannot be undone. Ask the Creator, then pass confirmation: "delete".`,
+      }),
+    );
+  }
   if (tool.name === 'sakuplay_guide') return { content: [{ type: 'text', text: creatorGuide }] };
   if (!tool.argv) {
     if (!preview) return failed('Preview requires a running MCP session.');
@@ -502,7 +522,8 @@ async function answer(
       protocolVersion: mcpProtocolVersions.includes(asked) ? asked : mcpProtocolVersions[0],
       capabilities: { tools: {} },
       serverInfo: { name: 'sakuplay', version },
-      instructions: 'Call sakuplay_guide first to learn how to make and publish a SakuPlay Game.',
+      instructions:
+        'Call sakuplay_guide first to learn how to make, publish and manage SakuPlay Games.',
     });
   }
   if (method === 'ping') return reply(id, {});
@@ -512,6 +533,7 @@ async function answer(
         name: tool.name,
         description: tool.description,
         inputSchema: inputSchema(tool.fields),
+        annotations: annotationsOf(tool.effect),
       })),
     });
   }

@@ -75,6 +75,8 @@ If publishing fails after the Draft exists, the refusal carries its `gameId`. Fi
 
 Published Game Packages are immutable. To change a Game, publish it again; `sakuplay games list` shows the Creator's Games and Drafts.
 
+After publishing, `sakuplay games insights` shows how the Games do, `sakuplay comments received` lists the comments on them, `sakuplay reels publish <gameId> --video promo.mp4 --intro` replaces the promo video, and `sakuplay games hide <gameId>` takes a Game offline. The [MCP server](https://sakuplay.app/agent/mcp.md) has the same tools.
+
 ## 8. Report back
 
 Tell the Creator the `shareUrl`, the lint result, what you checked in the preview, and what you didn't check (for example, a canvas HUD you couldn't see, or a placeholder Intro Reel).

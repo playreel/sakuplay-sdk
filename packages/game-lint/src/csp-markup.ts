@@ -104,6 +104,15 @@ export function inlineScriptBodies(path: string, source: string): Block[] {
   return blocks(blankMarkupComments(source), scriptBlock).filter(isInlineScript);
 }
 
+export function linkedScripts(source: string): { src: string; index: number }[] {
+  return blocks(blankMarkupComments(source), scriptBlock).flatMap(({ attrs, index }) => {
+    const parsed = attributes(attrs, 0);
+    const src = parsed.find(({ name }) => name === 'src')?.value.trim();
+    const type = parsed.find(({ name }) => name === 'type')?.value.trim() ?? '';
+    return src && (type === '' || executableType.test(type)) ? [{ src, index }] : [];
+  });
+}
+
 export function blockingScripts(source: string) {
   return blocks(blankMarkupComments(source), scriptBlock).flatMap(({ attrs, body, index }) => {
     const parsed = attributes(attrs, 0);
