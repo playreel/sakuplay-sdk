@@ -31,6 +31,8 @@ Any signed-in Player can create an API key: sign in at [sakuplay.app/studio](htt
 
 A Creator who can sign in can also run `sakuplay login` (a device code they confirm in the browser) instead of using a key. A signed-in Creator can mint more keys with `sakuplay api-keys create --name <name>`.
 
+If a key leaks or is no longer needed, the Creator can revoke it in the API key tab at [sakuplay.app/studio](https://sakuplay.app/studio). It stops working at once.
+
 Never put a key in a command argument, a commit, a log or the Game itself. The CLI refuses arguments that contain a key (`secret_in_argv`).
 
 ## 4. Make or port the Game

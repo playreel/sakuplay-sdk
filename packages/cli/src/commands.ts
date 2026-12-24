@@ -102,6 +102,14 @@ export function createApiKey(io: Io, options: GlobalOptions, name: string): Prom
   return asPlayer(io, options, (client) => client.createApiKey({ name }));
 }
 
+export function listApiKeys(io: Io, options: GlobalOptions): Promise<unknown> {
+  return asPlayer(io, options, (client) => client.listApiKeys());
+}
+
+export function revokeApiKey(io: Io, options: GlobalOptions, apiKeyId: string): Promise<unknown> {
+  return asPlayer(io, options, (client) => client.revokeApiKey({ apiKeyId }));
+}
+
 export function setBio(io: Io, options: GlobalOptions, bio: string | null): Promise<unknown> {
   return asPlayer(io, options, (client) => client.updateMe({ bio }));
 }
