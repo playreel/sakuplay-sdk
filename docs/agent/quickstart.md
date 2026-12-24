@@ -17,9 +17,9 @@ Install exactly this package and version from the public npm registry. Don't use
 
 ## 3. Point the CLI at SakuPlay and set the API key
 
-Any signed-in Player can create an API key: sign in at [sakuplay.app/studio](https://sakuplay.app/studio) and choose **Create API key**. The key is shown once. A key starts with `prk_`. The CLI reads keys only from a file or stdin, never from arguments.
+Any signed-in Player can create an API key: sign in at [sakuplay.app/agent](https://sakuplay.app/agent) and choose **Create API key**. The key is shown once. A key starts with `prk_`. The CLI reads keys only from a file or stdin, never from arguments.
 
-1. Ask the Creator to save their key in a file only they can read, such as `~/.config/sakuplay/api-key` on macOS and Linux or `%APPDATA%\sakuplay\api-key` on Windows. If they paste the key into the chat instead, write it to that file yourself, restrict the file to the user (`chmod 600` on macOS and Linux), and don't repeat the key back.
+1. Ask the Creator to save their key in a file only they can read, such as `~/.config/sakuplay/api-key` on macOS and Linux or `%APPDATA%\sakuplay\api-key` on Windows. If the key is already in their message or they paste it into the chat, write it to that file yourself, restrict the file to the user (`chmod 600` on macOS and Linux), and don't repeat the key back.
 2. Set these two variables in the shell you run `sakuplay` from:
 
    ```sh
@@ -31,7 +31,7 @@ Any signed-in Player can create an API key: sign in at [sakuplay.app/studio](htt
 
 A Creator who can sign in can also run `sakuplay login` (a device code they confirm in the browser) instead of using a key. A signed-in Creator can mint more keys with `sakuplay api-keys create --name <name>`.
 
-If a key leaks or is no longer needed, the Creator can revoke it in the API key tab at [sakuplay.app/studio](https://sakuplay.app/studio). It stops working at once.
+If a key leaks or is no longer needed, the Creator can revoke it at [sakuplay.app/agent](https://sakuplay.app/agent). It stops working at once.
 
 Never put a key in a command argument, a commit, a log or the Game itself. The CLI refuses arguments that contain a key (`secret_in_argv`).
 
