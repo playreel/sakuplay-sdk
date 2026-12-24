@@ -37,6 +37,7 @@ import type {
   GuestMerged,
   Leaderboard,
   LikedReels,
+  MyApiKeys,
   MyBlocks,
   MyGames,
   OpenCommentReports,
@@ -53,6 +54,7 @@ import type {
   Report,
   ReportReason,
   Restored,
+  RevokedApiKey,
   RoundResult,
   SavedGame,
   ScoreSubmitted,
@@ -245,6 +247,12 @@ export interface Client {
    */
   likeReel(request: LikeReelRequest, options?: RequestOptions): Promise<LikeReelResponse>;
   /**
+   * The signed-in Player's API keys
+   *
+   * Newest first, by name. The keys themselves are never shown again.
+   */
+  listApiKeys(request?: ListApiKeysRequest, options?: RequestOptions): Promise<ListApiKeysResponse>;
+  /**
    * The published editor collections, in order
    *
    * Public. At most 12 collections; one whose Games are all unlisted is left
@@ -429,6 +437,13 @@ export interface Client {
    */
   restoreReel(request: RestoreReelRequest, options?: RequestOptions): Promise<RestoreReelResponse>;
   /**
+   * Revoke one of the signed-in Player's API keys
+   *
+   * The key is refused with invalid_api_key from the next request on. It cannot
+   * be restored; create another key instead.
+   */
+  revokeApiKey(request: RevokeApiKeyRequest, options?: RequestOptions): Promise<RevokeApiKeyResponse>;
+  /**
    * Every listed Game, searchable
    *
    * Public. Lists each listed Game once, by its Intro Reel. `q` matches the
@@ -574,6 +589,7 @@ export function bind(transport: Transport): Client {
     incrementStat: (request, options) => transport.send(IncrementStatOperation, request, options),
     launchGame: (request, options) => transport.send(LaunchGameOperation, request, options),
     likeReel: (request, options) => transport.send(LikeReelOperation, request, options),
+    listApiKeys: (request, options) => transport.send(ListApiKeysOperation, request, options),
     listCollections: (request, options) => transport.send(ListCollectionsOperation, request, options),
     listCommentReports: (request, options) => transport.send(ListCommentReportsOperation, request, options),
     listComments: (request, options) => transport.send(ListCommentsOperation, request, options),
@@ -601,6 +617,7 @@ export function bind(transport: Transport): Client {
     reportReel: (request, options) => transport.send(ReportReelOperation, request, options),
     restoreGame: (request, options) => transport.send(RestoreGameOperation, request, options),
     restoreReel: (request, options) => transport.send(RestoreReelOperation, request, options),
+    revokeApiKey: (request, options) => transport.send(RevokeApiKeyOperation, request, options),
     searchGames: (request, options) => transport.send(SearchGamesOperation, request, options),
     startAuthorization: (request, options) => transport.send(StartAuthorizationOperation, request, options),
     startDeviceAuthorization: (request, options) => transport.send(StartDeviceAuthorizationOperation, request, options),
@@ -916,6 +933,10 @@ export interface LikeReelRequest {
 
 export type LikeReelResponse = ReelLike;
 
+export interface ListApiKeysRequest {}
+
+export type ListApiKeysResponse = MyApiKeys;
+
 export interface ListCollectionsRequest {}
 
 export type ListCollectionsResponse = Collections;
@@ -1158,6 +1179,15 @@ export interface RestoreReelRequest {
 }
 
 export type RestoreReelResponse = Restored;
+
+export interface RevokeApiKeyRequest {
+  /**
+   * The id of the key, not the key.
+   */
+  apiKeyId: string;
+}
+
+export type RevokeApiKeyResponse = RevokedApiKey;
 
 export interface SearchGamesRequest {
   /**
@@ -1522,6 +1552,13 @@ const LikeReelOperation: Operation = {
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };
 
+const ListApiKeysOperation: Operation = {
+  method: "GET",
+  route: "/api-keys",
+  response: null,
+  errors: { "401": true, "403": true, "500": true, "502": true },
+};
+
 const ListCollectionsOperation: Operation = {
   method: "GET",
   route: "/collections",
@@ -1722,6 +1759,13 @@ const RestoreGameOperation: Operation = {
 const RestoreReelOperation: Operation = {
   method: "POST",
   route: "/admin/reels/{reelId}/restore",
+  response: null,
+  errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
+};
+
+const RevokeApiKeyOperation: Operation = {
+  method: "DELETE",
+  route: "/api-keys/{apiKeyId}",
   response: null,
   errors: { "400": true, "401": true, "403": true, "404": true, "500": true, "502": true },
 };

@@ -73,6 +73,15 @@ export interface ActionResults {
   results: ActionResult[];
 }
 
+export interface ApiKey {
+  /**
+   * ISO 8601 timestamp.
+   */
+  createdAt: string;
+  id: string;
+  name: string;
+}
+
 export interface Authorization {
   /**
    * Open it in the system browser; AuthKit redirects to `redirectUri`.
@@ -722,6 +731,10 @@ export interface LikedReels {
   reelIds: string[];
 }
 
+export interface MyApiKeys {
+  apiKeys: ApiKey[];
+}
+
 export interface MyBlocks {
   playerIds: string[];
 }
@@ -1020,6 +1033,11 @@ export interface Restored {
    * it is 0; each call does a bounded amount of work.
    */
   remaining: number;
+}
+
+export interface RevokedApiKey {
+  apiKeyId: string;
+  revoked: true;
 }
 
 export interface RoundResult {

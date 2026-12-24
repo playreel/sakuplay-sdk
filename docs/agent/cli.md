@@ -23,6 +23,8 @@ Commands:
                          CLI's session. Add it with: claude mcp add sakuplay -- sakuplay mcp
   whoami                 Print the signed-in Player as JSON
   api-keys create        Create an API key (shown once) [--name <name>]
+  api-keys list          Print your API keys, newest first: id, name and createdAt, never the key
+  api-keys revoke <id>   Revoke an API key by its id; it stops working at once and for good
   guests create          Create a guest Player as a Host does for a signed-out device; prints its
                          token once (no sign-in needed). A guest token works only on Game Data
                          routes: pipe it to --api-key-stdin to play as that guest
